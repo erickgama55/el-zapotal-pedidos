@@ -1,0 +1,432 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#17231c">
+<title>El Zapotal | Pedidos</title>
+
+<style>
+:root{
+  --bg:#f5f4ef;
+  --green:#183b2b;
+  --green2:#254f3a;
+  --gold:#d5a65a;
+  --card:#ffffff;
+  --text:#20251f;
+  --muted:#777;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:system-ui,-apple-system,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+header{
+  background:var(--green);
+  color:white;
+  padding:20px;
+  position:sticky;
+  top:0;
+  z-index:5;
+}
+header h1{margin:0;font-size:22px}
+header p{margin:4px 0 0;color:#d7dfd8;font-size:13px}
+nav{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  padding:12px;
+  background:#e9e8e1;
+}
+nav button{
+  border:0;
+  border-radius:12px;
+  padding:11px 14px;
+  background:white;
+  font-weight:600;
+  cursor:pointer;
+}
+nav button.active{background:var(--green);color:white}
+main{max-width:950px;margin:auto;padding:18px}
+h2{margin-top:10px}
+.category{
+  margin:25px 0 12px;
+  font-size:19px;
+}
+.menu-item{
+  background:var(--card);
+  padding:16px;
+  border-radius:18px;
+  margin:12px 0;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+  box-shadow:0 2px 10px #00000008;
+}
+.menu-item h3{margin:0 0 5px;font-size:17px}
+.menu-item p{margin:0;color:var(--muted);font-size:13px}
+.price{font-weight:700;margin-top:8px}
+.add{
+  border:0;
+  background:var(--green);
+  color:white;
+  border-radius:12px;
+  width:46px;
+  height:46px;
+  font-size:24px;
+  flex-shrink:0;
+}
+.qty{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-top:10px;
+}
+.qty button{
+  border:0;
+  border-radius:10px;
+  padding:7px 12px;
+  background:#e7ece7;
+  font-weight:bold;
+}
+.panel{
+  background:white;
+  padding:18px;
+  border-radius:18px;
+  margin:14px 0;
+}
+.primary{
+  border:0;
+  border-radius:14px;
+  padding:14px;
+  width:100%;
+  color:white;
+  background:var(--green);
+  font-weight:700;
+  font-size:16px;
+}
+.secondary{
+  border:0;
+  border-radius:12px;
+  padding:10px 12px;
+  background:#e8ece8;
+  font-weight:600;
+}
+textarea,input{
+  width:100%;
+  border:1px solid #ddd;
+  border-radius:12px;
+  padding:12px;
+  font:inherit;
+  margin:8px 0;
+}
+.order{
+  background:white;
+  padding:18px;
+  border-radius:18px;
+  margin:15px 0;
+  border-left:5px solid var(--gold);
+}
+.order h3{margin-top:0}
+.order li{margin:6px 0}
+.status{
+  display:inline-block;
+  padding:6px 10px;
+  background:#e8ece8;
+  border-radius:20px;
+  font-size:12px;
+  margin:5px 0;
+}
+.hidden{display:none!important}
+footer{
+  text-align:center;
+  padding:25px;
+  color:#777;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>El Zapotal</h1>
+  <p>Sazón y Tradición · Pedidos digitales</p>
+</header>
+
+<nav id="nav">
+  <button data-view="menu" class="active">Menú</button>
+  <button data-view="todos">Pedidos</button>
+  <button data-view="cocina">Cocina</button>
+  <button data-view="barra">Barra</button>
+</nav>
+
+<main>
+
+<section id="menu">
+  <h2 id="mesaTitulo">Menú</h2>
+  <p>Selecciona tus platillos y bebidas.</p>
+  <div id="menuLista"></div>
+
+  <div class="panel">
+    <h2>Tu pedido</h2>
+    <div id="carrito"></div>
+    <textarea id="nota" placeholder="Observaciones generales de tu pedido"></textarea>
+    <button class="primary" id="enviar">Enviar pedido</button>
+  </div>
+</section>
+
+<section id="todos" class="hidden">
+  <h2>Todos los pedidos</h2>
+  <div id="pedidosTodos"></div>
+</section>
+
+<section id="cocina" class="hidden">
+  <h2>Pedidos de cocina</h2>
+  <div id="pedidosCocina"></div>
+</section>
+
+<section id="barra" class="hidden">
+  <h2>Pedidos de barra</h2>
+  <div id="pedidosBarra"></div>
+</section>
+
+</main>
+
+<footer>El Zapotal · Sistema digital de pedidos</footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+/* CONFIGURACIÓN FIREBASE */
+const firebaseConfig = {
+  apiKey: "AIzaSyA0K2fZUXfNuPtLTQFGS4X17cdSsYp9QNU",
+  authDomain: "el-zapotal-pedidos.firebaseapp.com",
+  projectId: "el-zapotal-pedidos",
+  storageBucket: "el-zapotal-pedidos.firebasestorage.app",
+  messagingSenderId: "603607961612",
+  appId: "1:603607961612:web:50647440c4a914780c5e29"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+/* MESA */
+const params = new URLSearchParams(window.location.search);
+const mesa = params.get("mesa") || "Sin asignar";
+document.getElementById("mesaTitulo").textContent =
+  "Menú · Mesa " + mesa;
+
+/* MENÚ DE DEMOSTRACIÓN
+   LOS PRECIOS SON TEMPORALES */
+const productos = [
+  {id:1,nombre:"Mole negro",precio:0,tipo:"comida",categoria:"Platillos"},
+  {id:2,nombre:"Pozole rojo",precio:0,tipo:"comida",categoria:"Platillos"},
+  {id:3,nombre:"Cochinita pibil",precio:0,tipo:"comida",categoria:"Platillos"},
+  {id:4,nombre:"Pancita",precio:0,tipo:"comida",categoria:"Platillos"},
+  {id:5,nombre:"Manitas a la vinagreta",precio:0,tipo:"comida",categoria:"Platillos"},
+  {id:6,nombre:"Tacos dorados",precio:0,tipo:"comida",categoria:"Platillos"},
+  {id:7,nombre:"Refresco",precio:0,tipo:"bebida",categoria:"Bebidas"},
+  {id:8,nombre:"Agua fresca",precio:0,tipo:"bebida",categoria:"Bebidas"},
+  {id:9,nombre:"Soda italiana",precio:0,tipo:"bebida",categoria:"Bebidas"},
+  {id:10,nombre:"Mezcal",precio:0,tipo:"bebida",categoria:"Barra"}
+];
+
+let carrito = {};
+let pedidos = [];
+let vista = "menu";
+
+/* RENDER MENU */
+function renderMenu(){
+  const cont = document.getElementById("menuLista");
+  cont.innerHTML = "";
+
+  const categorias = [...new Set(productos.map(p=>p.categoria))];
+
+  categorias.forEach(cat=>{
+    const titulo = document.createElement("h3");
+    titulo.className="category";
+    titulo.textContent=cat;
+    cont.appendChild(titulo);
+
+    productos.filter(p=>p.categoria===cat).forEach(p=>{
+      const div=document.createElement("div");
+      div.className="menu-item";
+
+      div.innerHTML=`
+        <div>
+          <h3>${p.nombre}</h3>
+          <div class="price">$${Number(p.precio).toFixed(2)}</div>
+          ${carrito[p.id] ? `
+          <div class="qty">
+            <button onclick="cambiar(${p.id},-1)">−</button>
+            <span>${carrito[p.id].cantidad}</span>
+            <button onclick="cambiar(${p.id},1)">+</button>
+          </div>` : ""}
+        </div>
+        <button class="add" onclick="cambiar(${p.id},1)">+</button>
+      `;
+      cont.appendChild(div);
+    });
+  });
+}
+
+/* CARRITO */
+function cambiar(id,cantidad){
+  const p=productos.find(x=>x.id===id);
+  if(!carrito[id])carrito[id]={producto:p,cantidad:0};
+  carrito[id].cantidad+=cantidad;
+  if(carrito[id].cantidad<=0)delete carrito[id];
+  renderMenu();
+  renderCarrito();
+}
+
+function renderCarrito(){
+  const cont=document.getElementById("carrito");
+  const items=Object.values(carrito);
+
+  if(!items.length){
+    cont.innerHTML="<p>Tu carrito está vacío.</p>";
+    return;
+  }
+
+  cont.innerHTML=items.map(x=>`
+    <div class="menu-item">
+      <div>
+        <strong>${x.producto.nombre}</strong>
+        <div>${x.cantidad} × $${x.producto.precio.toFixed(2)}</div>
+      </div>
+      <div><strong>$${(x.cantidad*x.producto.precio).toFixed(2)}</strong></div>
+    </div>
+  `).join("");
+
+  const total=items.reduce((s,x)=>s+x.cantidad*x.producto.precio,0);
+  cont.innerHTML+=`<h3>Total: $${total.toFixed(2)}</h3>`;
+}
+
+/* ENVIAR */
+document.getElementById("enviar").onclick=async()=>{
+  const items=Object.values(carrito);
+
+  if(!items.length){
+    alert("Agrega productos antes de enviar.");
+    return;
+  }
+
+  const pedido={
+    mesa:String(mesa),
+    items:items.map(x=>({
+      nombre:x.producto.nombre,
+      cantidad:x.cantidad,
+      precio:x.producto.precio,
+      tipo:x.producto.tipo
+    })),
+    nota:document.getElementById("nota").value,
+    estado:"pendiente",
+    creado:firebase.firestore.FieldValue.serverTimestamp()
+  };
+
+  try{
+    await db.collection("ordenes").add(pedido);
+    alert("¡Pedido enviado!");
+    carrito={};
+    document.getElementById("nota").value="";
+    renderMenu();
+    renderCarrito();
+  }catch(e){
+    alert("No se pudo enviar el pedido. Intenta nuevamente.");
+    console.error(e);
+  }
+};
+
+/* CAMBIO DE ESTADO */
+async function cambiarEstado(id,estado){
+  await db.collection("ordenes").doc(id).update({estado});
+}
+
+/* PEDIDOS */
+function renderPedidos(){
+  const todos=document.getElementById("pedidosTodos");
+  const cocina=document.getElementById("pedidosCocina");
+  const barra=document.getElementById("pedidosBarra");
+
+  todos.innerHTML="";
+  cocina.innerHTML="";
+  barra.innerHTML="";
+
+  pedidos.forEach(p=>{
+    const alimentos=p.items.filter(x=>x.tipo==="comida");
+    const bebidas=p.items.filter(x=>x.tipo==="bebida");
+
+    if(vista==="todos"){
+      todos.appendChild(crearPedido(p,p.items));
+    }
+
+    if(vista==="cocina"&&alimentos.length){
+      cocina.appendChild(crearPedido(p,alimentos));
+    }
+
+    if(vista==="barra"&&bebidas.length){
+      barra.appendChild(crearPedido(p,bebidas));
+    }
+  });
+}
+
+function crearPedido(p,items){
+  const div=document.createElement("div");
+  div.className="order";
+
+  const lista=items.map(x=>`
+    <li><strong>${x.cantidad} × ${x.nombre}</strong></li>
+  `).join("");
+
+  div.innerHTML=`
+    <h3>Mesa ${p.mesa}</h3>
+    <span class="status">${p.estado||"pendiente"}</span>
+    <ul>${lista}</ul>
+    ${p.nota?`<p><strong>Nota:</strong> ${p.nota}</p>`:""}
+    <button class="secondary" onclick="cambiarEstado('${p.id}','preparando')">Preparando</button>
+    <button class="secondary" onclick="cambiarEstado('${p.id}','listo')">Listo</button>
+    <button class="secondary" onclick="cambiarEstado('${p.id}','entregado')">Entregado</button>
+  `;
+  return div;
+}
+
+/* NAVEGACIÓN */
+document.querySelectorAll("nav button").forEach(btn=>{
+  btn.onclick=()=>{
+    vista=btn.dataset.view;
+
+    document.querySelectorAll("nav button")
+      .forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+
+    ["menu","todos","cocina","barra"].forEach(id=>{
+      document.getElementById(id).classList.toggle("hidden",id!==vista);
+    });
+
+    renderPedidos();
+  };
+});
+
+/* ESCUCHA EN TIEMPO REAL */
+db.collection("ordenes")
+.orderBy("creado","desc")
+.onSnapshot(snapshot=>{
+  pedidos=snapshot.docs.map(d=>({id:d.id,...d.data()}));
+  renderPedidos();
+},error=>{
+  console.error("Error escuchando pedidos",error);
+});
+
+/* INICIALIZAR */
+renderMenu();
+renderCarrito();
+</script>
+
+</body>
+</html>
