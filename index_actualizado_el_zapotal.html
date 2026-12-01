@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#17231c">
+<title>El Zapotal | Pedidos</title>
+<style>
+:root{--bg:#f5f4ef;--green:#183b2b;--green2:#254f3a;--gold:#d5a65a;--card:#fff;--text:#20251f;--muted:#777}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text)}
+header{background:var(--green);color:white;padding:18px 20px;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:22px}header p{margin:4px 0 0;color:#d7dfd8;font-size:13px}
+.headerrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.lang{border:1px solid #ffffff60;border-radius:10px;background:transparent;color:white;padding:8px 12px;font-weight:700}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:12px;background:#e9e8e1}
+nav button{border:0;border-radius:12px;padding:11px 14px;background:white;font-weight:600;cursor:pointer}
+nav button.active{background:var(--green);color:white}
+main{max-width:950px;margin:auto;padding:18px}h2{margin-top:10px}
+.category{margin:25px 0 12px;font-size:19px}
+.menu-item{background:var(--card);padding:16px;border-radius:18px;margin:12px 0;display:flex;align-items:center;justify-content:space-between;gap:15px;box-shadow:0 2px 10px #00000008}
+.menu-item h3{margin:0 0 5px;font-size:17px}.menu-item p{margin:0;color:var(--muted);font-size:13px;line-height:1.45}
+.price{font-weight:700;margin-top:8px}.add{border:0;background:var(--green);color:white;border-radius:12px;width:46px;height:46px;font-size:24px;flex-shrink:0}
+.qty{display:flex;align-items:center;gap:8px;margin-top:10px}.qty button{border:0;border-radius:10px;padding:7px 12px;background:#e7ece7;font-weight:bold}
+.panel{background:white;padding:18px;border-radius:18px;margin:14px 0}
+.primary{border:0;border-radius:14px;padding:14px;width:100%;color:white;background:var(--green);font-weight:700;font-size:16px}
+.secondary{border:0;border-radius:12px;padding:10px 12px;background:#e8ece8;font-weight:600;margin:4px}
+textarea,input{width:100%;border:1px solid #ddd;border-radius:12px;padding:12px;font:inherit;margin:8px 0}
+.order{background:white;padding:18px;border-radius:18px;margin:15px 0;border-left:5px solid var(--gold)}
+.order h3{margin-top:0}.order li{margin:6px 0}.status{display:inline-block;padding:6px 10px;background:#e8ece8;border-radius:20px;font-size:12px;margin:5px 0}
+.hidden{display:none!important}footer{text-align:center;padding:25px;color:#777}
+.availability{padding:10px 13px;border-radius:12px;background:#eeeee8;color:#555;font-size:13px;margin:12px 0}
+.cartline{border-bottom:1px solid #eee;padding:12px 0}.cartline:last-child{border-bottom:0}
+.small{font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <div class="headerrow">
+    <div><h1>El Zapotal</h1><p id="tagline">Sazón y Tradición · Pedidos digitales</p></div>
+    <button class="lang" id="langToggle" type="button">🇺🇸 English</button>
+  </div>
+</header>
+<nav id="nav">
+  <button data-view="menu" class="active" id="navMenu">Menú</button>
+  <button data-view="todos" id="navTodos">Pedidos</button>
+  <button data-view="cocina" id="navKitchen">Cocina</button>
+  <button data-view="barra" id="navBar">Barra</button>
+  <button id="navStaff" class="hidden">Personal</button>
+</nav>
+<main>
+<section id="menu">
+  <h2 id="mesaTitulo">Menú</h2>
+  <p id="menuIntro">Selecciona tus platillos y bebidas.</p>
+  <div id="menuLista"></div>
+  <div class="panel">
+    <h2 id="cartTitle">Tu pedido</h2>
+    <div id="carrito"></div>
+    <textarea id="nota" placeholder="Observaciones generales de tu pedido"></textarea>
+    <button class="primary" id="enviar">Enviar pedido</button>
+  </div>
+</section>
+<section id="staffLogin" class="hidden"><div class="panel"><h2 id="loginTitle">Acceso del personal</h2><input id="staffEmail" type="email" autocomplete="username" placeholder="Correo"><input id="staffPassword" type="password" autocomplete="current-password" placeholder="Contraseña"><button class="primary" id="staffLoginBtn">Iniciar sesión</button><p id="loginError" class="small"></p></div></section>
+<section id="todos" class="hidden"><h2 id="allTitle">Todos los pedidos</h2><div id="pedidosTodos"></div></section>
+<section id="cocina" class="hidden"><h2 id="kitchenTitle">Pedidos de cocina</h2><div id="pedidosCocina"></div></section>
+<section id="barra" class="hidden"><h2 id="barTitle">Pedidos de barra</h2><div id="pedidosBarra"></div></section>
+</main>
+<footer id="footer">El Zapotal · Sistema digital de pedidos</footer>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyA0K2fZUXfNuPtLTQFGS4X17cdSsYp9QNU",
+  authDomain: "el-zapotal-pedidos.firebaseapp.com",
+  projectId: "el-zapotal-pedidos",
+  storageBucket: "el-zapotal-pedidos.firebasestorage.app",
+  messagingSenderId: "603607961612",
+  appId: "1:603607961612:web:50647440c4a914780c5e29"
+};
+firebase.initializeApp(firebaseConfig);
+const db=firebase.firestore();
+const auth=firebase.auth();
+let staffUser=null;
+const mesa=new URLSearchParams(window.location.search).get("mesa")||"Sin asignar";
+let lang=localStorage.getItem("zapotal-lang")||"es";
+let carrito={},pedidos=[],vista="menu";
+const staffViews=["todos","cocina","barra"];
+
+const T={
+ es:{tagline:"Sazón y Tradición · Pedidos digitales",menu:"Menú",orders:"Pedidos",kitchen:"Cocina",bar:"Barra",intro:"Selecciona tus platillos y bebidas.",cart:"Tu pedido",note:"Observaciones generales de tu pedido",send:"Enviar pedido",all:"Todos los pedidos",kitchenOrders:"Pedidos de cocina",barOrders:"Pedidos de barra",footer:"El Zapotal · Sistema digital de pedidos",empty:"Tu carrito está vacío.",add:"Agrega productos antes de enviar.",sent:"¡Pedido enviado!",sendError:"No se pudo enviar el pedido. Intenta nuevamente.",total:"Total",table:"Mesa",pending:"pendiente",preparing:"Preparando",ready:"Listo",delivered:"Entregado",noteLabel:"Nota",noOrders:"No hay pedidos por el momento.",availabilityBreakfast:"Desayunos disponibles hasta las 2:00 p. m.",availabilityLunch:"Menú de comida a partir de las 2:00 p. m.",availability:"Sujeto a disponibilidad",withMeat:"con carne",plain:"sencilla",glass:"vaso",pitcher:"jarra",choice:"de sabor a elegir",breadPiece:"según la pieza",refill:"refill",hot:"Bebidas calientes",breakfast:"Desayunos",lunch:"Comida",drinks:"Bebidas",beer:"Cervezas",beerMix:"Preparaciones para cerveza",mezcal:"Mezcales",addItem:"Agregar",remove:"Quitar",orderStatus:"Estado",login:"Acceso del personal",loginBtn:"Iniciar sesión",logout:"Cerrar sesión",loginError:"Correo o contraseña incorrectos."},
+ en:{tagline:"Tradition & Flavor · Digital ordering",menu:"Menu",orders:"Orders",kitchen:"Kitchen",bar:"Bar",intro:"Choose your food and drinks.",cart:"Your order",note:"General order notes",send:"Send order",all:"All orders",kitchenOrders:"Kitchen orders",barOrders:"Bar orders",footer:"El Zapotal · Digital ordering system",empty:"Your cart is empty.",add:"Please add items before sending.",sent:"Order sent!",sendError:"Could not send your order. Please try again.",total:"Total",table:"Table",pending:"Pending",preparing:"Preparing",ready:"Ready",delivered:"Delivered",noteLabel:"Note",noOrders:"There are no orders right now.",availabilityBreakfast:"Breakfast menu available until 2:00 PM.",availabilityLunch:"Lunch menu available from 2:00 PM.",availability:"Subject to availability",withMeat:"with meat",plain:"plain",glass:"glass",pitcher:"pitcher",choice:"choice of flavor",breadPiece:"depending on the bread",refill:"refill",hot:"Hot drinks",breakfast:"Breakfast",lunch:"Lunch",drinks:"Drinks",beer:"Beer",beerMix:"Beer add-ons",mezcal:"Mezcal",addItem:"Add",remove:"Remove",orderStatus:"Status",login:"Staff login",loginBtn:"Sign in",logout:"Log out",loginError:"Incorrect email or password."}
+};
+const products=[
+{id:"chilaq0",es:"Chilaquiles verdes o rojos",en:"Green or red chilaquiles",descEs:"Totopos bañados en salsa verde o roja.",descEn:"Crispy tortilla chips covered in green or red salsa.",price:95,type:"comida",cat:"breakfast"},
+{id:"chilaq1",es:"Chilaquiles verdes o rojos con carne",en:"Green or red chilaquiles with meat",descEs:"Totopos bañados en salsa verde o roja.",descEn:"Crispy tortilla chips covered in green or red salsa.",price:120,type:"comida",cat:"breakfast"},
+{id:"entoma0",es:"Entomatadas",en:"Entomatadas",descEs:"Tortillas bañadas en salsa de jitomate.",descEn:"Tortillas covered in a red tomato sauce.",price:95,type:"comida",cat:"breakfast"},
+{id:"entoma1",es:"Entomatadas con carne",en:"Entomatadas with meat",descEs:"Tortillas bañadas en salsa de jitomate.",descEn:"Tortillas covered in a red tomato sauce.",price:120,type:"comida",cat:"breakfast"},
+{id:"enmilt0",es:"Enmiltomatadas",en:"Miltomate-salsa tortillas",descEs:"Tortillas bañadas en salsa de miltomate.",descEn:"Tortillas covered in tomatillo salsa.",price:95,type:"comida",cat:"breakfast"},
+{id:"enmilt1",es:"Enmiltomatadas con carne",en:"Miltomate-salsa tortillas with meat",descEs:"Tortillas bañadas en salsa de miltomate.",descEn:"Tortillas covered in tomatillo salsa.",price:120,type:"comida",cat:"breakfast"},
+{id:"enfrij0",es:"Enfrijoladas",en:"Enfrijoladas",descEs:"Tortillas bañadas en salsa de frijol.",descEn:"Tortillas covered in a savory bean sauce.",price:95,type:"comida",cat:"breakfast"},
+{id:"enfrij1",es:"Enfrijoladas con carne",en:"Enfrijoladas with meat",descEs:"Tortillas bañadas en salsa de frijol.",descEn:"Tortillas covered in a savory bean sauce.",price:120,type:"comida",cat:"breakfast"},
+{id:"huevos",es:"Huevos al gusto",en:"Eggs your way",descEs:"",descEn:"",price:100,type:"comida",cat:"breakfast"},
+{id:"omelette",es:"Omelette oaxaqueño",en:"Oaxacan-style omelet",descEs:"Relleno de espinaca, quesillo oaxaqueño y chapulines.",descEn:"Filled with spinach, Oaxaca cheese and grasshoppers.",price:110,type:"comida",cat:"breakfast"},
+{id:"pancita",es:"Pancita",en:"Mexican beef tripe soup",descEs:"Preparación tradicional.",descEn:"A traditional Mexican preparation.",price:110,type:"comida",cat:"breakfast"},
+{id:"tacosenchb",es:"Tacos enchilados",en:"Enchilado tacos",descEs:"",descEn:"",price:115,type:"comida",cat:"breakfast"},
+{id:"costilla",es:"Salsa de carne frita",en:"Fried pork ribs in salsa",descEs:"Costilla de puerco frita, preparada en salsa de jitomate o miltomate, según la preparación del día.",descEn:"Fried pork ribs served in red tomato or tomatillo salsa, depending on the day's preparation.",price:130,type:"comida",cat:"breakfast"},
+{id:"atole",es:"Atole de panela",en:"Piloncillo atole",descEs:"Sujeto a disponibilidad.",descEn:"Subject to availability.",price:45,type:"bebida",cat:"hot"},
+{id:"champ",es:"Champurrado",en:"Champurrado",descEs:"Sujeto a disponibilidad.",descEn:"Subject to availability.",price:45,type:"bebida",cat:"hot"},
+{id:"chocmilk",es:"Chocolate de leche",en:"Mexican hot chocolate with milk",descEs:"",descEn:"",price:45,type:"bebida",cat:"hot"},
+{id:"chocwater",es:"Chocolate de agua",en:"Mexican hot chocolate made with water",descEs:"",descEn:"",price:45,type:"bebida",cat:"hot"},
+{id:"coffee",es:"Café",en:"Coffee",descEs:"",descEn:"",price:35,type:"bebida",cat:"hot"},
+{id:"coffeeRefill",es:"Café refill",en:"Coffee refill",descEs:"",descEn:"",price:50,type:"bebida",cat:"hot"},
+{id:"tea",es:"Té natural o de sobre",en:"Loose-leaf or bagged tea",descEs:"",descEn:"",price:35,type:"bebida",cat:"hot"},
+{id:"bread10",es:"Pan (pieza de $10)",en:"Bread ($10 piece)",descEs:"Precio según la pieza.",descEn:"Price depends on the bread selection.",price:10,type:"comida",cat:"hot"},
+{id:"bread15",es:"Pan (pieza de $15)",en:"Bread ($15 piece)",descEs:"Precio según la pieza.",descEn:"Price depends on the bread selection.",price:15,type:"comida",cat:"hot"},
+{id:"soup",es:"Sopa caldosa",en:"Brothy soup",descEs:"",descEn:"",price:50,type:"comida",cat:"lunch"},
+{id:"rice",es:"Arroz",en:"Mexican rice",descEs:"",descEn:"",price:50,type:"comida",cat:"lunch"},
+{id:"tacosd",es:"Tacos dorados",en:"Crispy fried tacos",descEs:"",descEn:"",price:90,type:"comida",cat:"lunch"},
+{id:"tacosenchl",es:"Tacos enchilados",en:"Enchilado tacos",descEs:"",descEn:"",price:115,type:"comida",cat:"lunch"},
+{id:"tlayuda0",es:"Tlayuda grande sencilla",en:"Large plain Oaxacan tlayuda",descEs:"Tlayuda oaxaqueña de tamaño grande.",descEn:"A large traditional Oaxacan tlayuda.",price:120,type:"comida",cat:"lunch"},
+{id:"tlayuda1",es:"Tlayuda grande con carne",en:"Large Oaxacan tlayuda with meat",descEs:"Tlayuda oaxaqueña de tamaño grande.",descEn:"A large traditional Oaxacan tlayuda topped with meat.",price:170,type:"comida",cat:"lunch"},
+{id:"arrachera",es:"Arrachera con guarnición",en:"Skirt steak with sides",descEs:"",descEn:"",price:160,type:"comida",cat:"lunch"},
+{id:"cecina",es:"Cecina con guarnición",en:"Cecina with sides",descEs:"",descEn:"",price:125,type:"comida",cat:"lunch"},
+{id:"tasajo",es:"Tasajo con guarnición",en:"Tasajo with sides",descEs:"",descEn:"",price:125,type:"comida",cat:"lunch"},
+{id:"chorizo",es:"Chorizo con guarnición",en:"Mexican chorizo with sides",descEs:"",descEn:"",price:125,type:"comida",cat:"lunch"},
+{id:"milanesa",es:"Milanesa de pollo",en:"Breaded chicken cutlet",descEs:"",descEn:"",price:130,type:"comida",cat:"lunch"},
+{id:"alambre1",es:"Alambre de 1 carne",en:"Alambre with one meat",descEs:"",descEn:"",price:130,type:"comida",cat:"lunch"},
+{id:"alambre2",es:"Alambre combinado",en:"Mixed-meat alambre",descEs:"",descEn:"",price:150,type:"comida",cat:"lunch"},
+{id:"manitas",es:"Manitas a la vinagreta",en:"Pork feet in vinaigrette",descEs:"Manitas de cerdo preparadas en vinagreta.",descEn:"Pork feet prepared in a tangy vinaigrette.",price:90,type:"comida",cat:"lunch"},
+{id:"chilerell1",es:"Chile relleno con guarnición",en:"Stuffed chile with sides",descEs:"",descEn:"",price:90,type:"comida",cat:"lunch"},
+{id:"chilerell0",es:"Chile relleno sin guarnición",en:"Stuffed chile without sides",descEs:"",descEn:"",price:45,type:"comida",cat:"lunch"},
+{id:"aguaV",es:"Agua de sabor (vaso)",en:"Flavored agua fresca (glass)",descEs:"",descEn:"",price:20,type:"bebida",cat:"drinks"},
+{id:"aguaJ",es:"Agua de sabor (jarra)",en:"Flavored agua fresca (pitcher)",descEs:"",descEn:"",price:90,type:"bebida",cat:"drinks"},
+{id:"limonV",es:"Limonada natural (vaso)",en:"Fresh lemonade (glass)",descEs:"",descEn:"",price:45,type:"bebida",cat:"drinks"},
+{id:"limonJ",es:"Limonada natural (jarra)",en:"Fresh lemonade (pitcher)",descEs:"",descEn:"",price:115,type:"bebida",cat:"drinks"},
+{id:"limonMinV",es:"Limonada mineral (vaso)",en:"Sparkling lemonade (glass)",descEs:"",descEn:"",price:50,type:"bebida",cat:"drinks"},
+{id:"limonMinJ",es:"Limonada mineral (jarra)",en:"Sparkling lemonade (pitcher)",descEs:"",descEn:"",price:125,type:"bebida",cat:"drinks"},
+{id:"limonFlavorV",es:"Limonada mineral de sabor a elegir (vaso)",en:"Flavored sparkling lemonade (glass)",descEs:"",descEn:"",price:60,type:"bebida",cat:"drinks"},
+{id:"limonFlavorJ",es:"Limonada mineral de sabor a elegir (jarra)",en:"Flavored sparkling lemonade (pitcher)",descEs:"",descEn:"",price:150,type:"bebida",cat:"drinks"},
+{id:"mineral",es:"Agua mineral",en:"Sparkling mineral water",descEs:"",descEn:"",price:35,type:"bebida",cat:"drinks"},
+{id:"coca",es:"Coca-Cola",en:"Coca-Cola",descEs:"",descEn:"",price:35,type:"bebida",cat:"drinks"},
+{id:"fresca",es:"Fresca",en:"Fresca soda",descEs:"",descEn:"",price:35,type:"bebida",cat:"drinks"},
+{id:"boing",es:"Boing",en:"Boing fruit drink",descEs:"",descEn:"",price:40,type:"bebida",cat:"drinks"},
+{id:"mundet",es:"Mundet",en:"Mundet apple soda",descEs:"",descEn:"",price:40,type:"bebida",cat:"drinks"},
+{id:"corona",es:"Corona",en:"Corona beer",descEs:"",descEn:"",price:35,type:"bebida",cat:"beer"},
+{id:"victoria",es:"Victoria",en:"Victoria beer",descEs:"",descEn:"",price:35,type:"bebida",cat:"beer"},
+{id:"modelo",es:"Modelo Especial",en:"Modelo Especial beer",descEs:"",descEn:"",price:50,type:"bebida",cat:"beer"},
+{id:"negra",es:"Negra Modelo",en:"Negra Modelo beer",descEs:"",descEn:"",price:50,type:"bebida",cat:"beer"},
+{id:"suero",es:"Base suero",en:"Suero-style beer mix",descEs:"",descEn:"",price:20,type:"bebida",cat:"beerMix"},
+{id:"michelada",es:"Base michelada clásica",en:"Classic michelada mix",descEs:"",descEn:"",price:25,type:"bebida",cat:"beerMix"},
+{id:"clamato",es:"Base michelada con clamato",en:"Michelada mix with Clamato",descEs:"",descEn:"",price:35,type:"bebida",cat:"beerMix"},
+{id:"flavoredMic",es:"Base michelada de sabor",en:"Flavored michelada mix",descEs:"",descEn:"",price:35,type:"bebida",cat:"beerMix"},
+{id:"espadin",es:"Espadín joven artesanal",en:"Artisanal young Espadín mezcal",descEs:"",descEn:"",price:70,type:"bebida",cat:"mezcal"},
+{id:"worm",es:"Mezcal de gusano artesanal",en:"Artisanal mezcal with agave worm",descEs:"",descEn:"",price:90,type:"bebida",cat:"mezcal"},
+{id:"sazon",es:"De Sazón artesanal",en:"Artisanal De Sazón mezcal",descEs:"",descEn:"",price:90,type:"bebida",cat:"mezcal"},
+{id:"arroqueno",es:"Arroqueño artesanal",en:"Artisanal Arroqueño mezcal",descEs:"",descEn:"",price:90,type:"bebida",cat:"mezcal"},
+{id:"tobala",es:"Tobalá artesanal",en:"Artisanal Tobalá mezcal",descEs:"",descEn:"",price:90,type:"bebida",cat:"mezcal"},
+{id:"pericon",es:"Pericón artesanal",en:"Artisanal Pericón mezcal",descEs:"",descEn:"",price:90,type:"bebida",cat:"mezcal"},
+{id:"cedron",es:"Cedrón artesanal",en:"Artisanal Cedrón mezcal",descEs:"",descEn:"",price:90,type:"bebida",cat:"mezcal"},
+{id:"ancestral",es:"Mezcal ancestral",en:"Ancestral mezcal",descEs:"Destilado tradicionalmente en ollita de barro.",descEn:"Traditionally distilled in a clay pot still.",price:160,type:"bebida",cat:"mezcal"},
+{id:"mezcalina",es:"Mezcalina",en:"Mezcal cocktail",descEs:"",descEn:"",price:100,type:"bebida",cat:"mezcal"},
+{id:"cremas",es:"Curados y cremas",en:"Flavored mezcals and mezcal creams",descEs:"Sujeto a disponibilidad.",descEn:"Subject to availability.",price:80,type:"bebida",cat:"mezcal"}
+];
+const catOrder=["breakfast","hot","lunch","drinks","beer","beerMix","mezcal"];
+function nameOf(p){return lang==="es"?p.es:p.en}
+function descOf(p){return lang==="es"?p.descEs:p.descEn}
+function catName(cat){return T[lang][cat]||cat}
+function money(n){return "$"+Number(n).toFixed(2)}
+function renderMenu(){
+ const cont=document.getElementById("menuLista");cont.innerHTML="";
+ const t=T[lang];
+ cont.innerHTML+=`<div class="availability">${t.availabilityBreakfast}<br>${t.availabilityLunch}</div>`;
+ catOrder.forEach(cat=>{
+  const group=products.filter(p=>p.cat===cat);if(!group.length)return;
+  const h=document.createElement("h3");h.className="category";h.textContent=catName(cat);cont.appendChild(h);
+  group.forEach(p=>{
+   const div=document.createElement("div");div.className="menu-item";
+   const q=carrito[p.id]?.cantidad||0;
+   div.innerHTML=`<div><h3>${nameOf(p)}</h3>${descOf(p)?`<p>${descOf(p)}</p>`:""}<div class="price">${money(p.price)}</div>${q?`<div class="qty"><button type="button" onclick="changeQty('${p.id}',-1)">−</button><span>${q}</span><button type="button" onclick="changeQty('${p.id}',1)">+</button></div>`:""}</div><button class="add" aria-label="${t.addItem}" onclick="changeQty('${p.id}',1)">+</button>`;
+   cont.appendChild(div);
+  });
+ });
+}
+function changeQty(id,amount){
+ const p=products.find(x=>x.id===id);if(!p)return;
+ if(!carrito[id])carrito[id]={producto:p,cantidad:0};
+ carrito[id].cantidad+=amount;if(carrito[id].cantidad<=0)delete carrito[id];
+ renderMenu();renderCarrito();
+}
+function renderCarrito(){
+ const cont=document.getElementById("carrito"),items=Object.values(carrito),t=T[lang];
+ if(!items.length){cont.innerHTML=`<p>${t.empty}</p>`;return}
+ cont.innerHTML=items.map(x=>`<div class="cartline"><strong>${nameOf(x.producto)}</strong><div>${x.cantidad} × ${money(x.producto.price)} = <strong>${money(x.cantidad*x.producto.price)}</strong></div><div class="qty"><button type="button" onclick="changeQty('${x.producto.id}',-1)">−</button><span>${x.cantidad}</span><button type="button" onclick="changeQty('${x.producto.id}',1)">+</button></div></div>`).join("");
+ const total=items.reduce((s,x)=>s+x.cantidad*x.producto.price,0);cont.innerHTML+=`<h3>${t.total}: ${money(total)}</h3>`;
+}
+document.getElementById("enviar").onclick=async()=>{
+ const items=Object.values(carrito),t=T[lang];
+ if(!items.length){alert(t.add);return}
+ const pedido={mesa:String(mesa),items:items.map(x=>({nombre:x.producto.es,nombreEn:x.producto.en,cantidad:x.cantidad,precio:x.producto.price,tipo:x.producto.type})),nota:document.getElementById("nota").value,estado:"pendiente",creado:firebase.firestore.FieldValue.serverTimestamp()};
+ try{await db.collection("ordenes").add(pedido);alert(t.sent);carrito={};document.getElementById("nota").value="";renderMenu();renderCarrito()}
+ catch(e){alert(t.sendError);console.error(e)}
+};
+async function cambiarEstado(id,estado){try{await db.collection("ordenes").doc(id).update({estado})}catch(e){console.error(e);alert("Error updating order status")}}
+function estadoLabel(s){const t=T[lang];return t[s]||s}
+function crearPedido(p,items){
+ const div=document.createElement("div");div.className="order";
+ const lista=items.map(x=>`<li><strong>${x.cantidad} × ${lang==="en"&&x.nombreEn?x.nombreEn:x.nombre}</strong> <span class="small">(${money(x.precio)})</span></li>`).join("");
+ const note=p.nota?`<p><strong>${T[lang].noteLabel}:</strong> ${escapeHtml(p.nota)}</p>`:"";
+ div.innerHTML=`<h3>${T[lang].table} ${escapeHtml(p.mesa)}</h3><span class="status">${estadoLabel(p.estado||"pending")}</span><ul>${lista}</ul>${note}<button class="secondary" onclick="cambiarEstado('${p.id}','preparando')">${T[lang].preparing}</button><button class="secondary" onclick="cambiarEstado('${p.id}','listo')">${T[lang].ready}</button><button class="secondary" onclick="cambiarEstado('${p.id}','entregado')">${T[lang].delivered}</button>`;
+ return div;
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function renderPedidos(){
+ const todos=document.getElementById("pedidosTodos"),cocina=document.getElementById("pedidosCocina"),barra=document.getElementById("pedidosBarra");
+ todos.innerHTML=cocina.innerHTML=barra.innerHTML="";
+ pedidos.forEach(p=>{
+  const alimentos=p.items.filter(x=>x.tipo==="comida"),bebidas=p.items.filter(x=>x.tipo==="bebida");
+  if(vista==="todos")todos.appendChild(crearPedido(p,p.items));
+  if(vista==="cocina"&&alimentos.length)cocina.appendChild(crearPedido(p,alimentos));
+  if(vista==="barra"&&bebidas.length)barra.appendChild(crearPedido(p,bebidas));
+ });
+ const target=vista==="todos"?todos:vista==="cocina"?cocina:barra;
+ if(target&&!target.children.length)target.innerHTML=`<div class="panel">${T[lang].noOrders}</div>`;
+}
+function applyLanguage(){
+ const t=T[lang];
+ document.documentElement.lang=lang;
+ document.getElementById("langToggle").textContent=lang==="es"?"🇺🇸 English":"🇲🇽 Español";
+ document.getElementById("tagline").textContent=t.tagline;
+ document.getElementById("navMenu").textContent=t.menu;document.getElementById("navTodos").textContent=t.orders;document.getElementById("navKitchen").textContent=t.kitchen;document.getElementById("navBar").textContent=t.bar;
+ document.getElementById("mesaTitulo").textContent=t.menu+" · "+t.table+" "+mesa;document.getElementById("menuIntro").textContent=t.intro;
+ document.getElementById("cartTitle").textContent=t.cart;document.getElementById("nota").placeholder=t.note;document.getElementById("enviar").textContent=t.send;
+ document.getElementById("allTitle").textContent=t.all;document.getElementById("kitchenTitle").textContent=t.kitchenOrders;document.getElementById("barTitle").textContent=t.barOrders;document.getElementById("footer").textContent=t.footer;document.getElementById("loginTitle").textContent=t.login;document.getElementById("staffLoginBtn").textContent=t.loginBtn;document.getElementById("navStaff").textContent=staffUser?t.logout:t.login;
+ renderMenu();renderCarrito();renderPedidos();
+}
+document.getElementById("langToggle").onclick=()=>{lang=lang==="es"?"en":"es";localStorage.setItem("zapotal-lang",lang);applyLanguage()};
+document.getElementById("navStaff").onclick=()=>{vista="staffLogin";["menu","todos","cocina","barra","staffLogin"].forEach(id=>document.getElementById(id).classList.toggle("hidden",id!==vista));document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));renderPedidos();};
+document.querySelectorAll("nav button[data-view]").forEach(btn=>btn.onclick=()=>{
+ if(btn.dataset.view!=="menu"&&!staffUser){document.getElementById("navStaff").click();return;}
+ vista=btn.dataset.view;document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));btn.classList.add("active");
+ ["menu","todos","cocina","barra","staffLogin"].forEach(id=>document.getElementById(id).classList.toggle("hidden",id!==vista));renderPedidos();
+});
+document.getElementById("staffLoginBtn").onclick=async()=>{const email=document.getElementById("staffEmail").value.trim(),password=document.getElementById("staffPassword").value;try{await auth.signInWithEmailAndPassword(email,password);document.getElementById("loginError").textContent="";}catch(e){document.getElementById("loginError").textContent=T[lang].loginError;}};
+let orderListener=null;
+auth.onAuthStateChanged(user=>{staffUser=user;document.getElementById("navStaff").textContent=user?T[lang].logout:T[lang].login;document.getElementById("navStaff").classList.remove("hidden");if(user){if(!orderListener)orderListener=db.collection("ordenes").orderBy("creado","desc").onSnapshot(snapshot=>{pedidos=snapshot.docs.map(d=>({id:d.id,...d.data()}));renderPedidos()},error=>console.error("Firestore listener error",error));}else{if(orderListener){orderListener();orderListener=null;}pedidos=[];if(staffViews.includes(vista)){vista="menu";document.getElementById("menu").classList.remove("hidden");["todos","cocina","barra","staffLogin"].forEach(id=>document.getElementById(id).classList.add("hidden"));}renderPedidos();}});
+document.getElementById("navStaff").onclick=()=>{if(staffUser){auth.signOut();return;}vista="staffLogin";["menu","todos","cocina","barra","staffLogin"].forEach(id=>document.getElementById(id).classList.toggle("hidden",id!==vista));document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));};
+applyLanguage();
+</script>
+</body>
+</html>
