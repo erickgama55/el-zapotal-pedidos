@@ -472,14 +472,17 @@ document.getElementById("navStaff").onclick = () => {
 document.getElementById("staffLoginBtn").onclick = async () => {
   const email = document.getElementById("staffEmail").value.trim();
   const password = document.getElementById("staffPassword").value;
+  const errorEl = document.getElementById("loginError");
+
+  errorEl.textContent = "";
+
   try {
     await auth.signInWithEmailAndPassword(email, password);
-    document.getElementById("loginError").textContent = "";
   } catch (e) {
-    document.getElementById("loginError").textContent = T[lang].loginError;
+    console.error("ERROR LOGIN FIREBASE:", e.code, e.message);
+    errorEl.textContent = "Error: " + e.code;
   }
 };
-
 document.getElementById("forgotPasswordBtn").onclick = async () => {
   const email = document.getElementById("staffEmail").value.trim();
   const t = T[lang];
