@@ -2065,7 +2065,11 @@ const productosConEleccionDeCarne = new Set([
 
 let productoPendienteCarne = null;
 
+
 function agregarProductoAlCarrito(producto, carne = null) {
+  const extraCarne = carne?.id === "arrachera" ? 30 : 0;
+  const precioFinal = producto.precio + extraCarne;
+
   const lineId = carne ? `${producto.id}__${carne.id}` : producto.id;
   const existente = carrito.find(item => item.lineId === lineId);
 
@@ -2077,12 +2081,17 @@ function agregarProductoAlCarrito(producto, carne = null) {
       id: producto.id,
       nombre: producto.nombre,
       nombreEn: producto.nombreEn,
-      precio: producto.precio,
+      precio: precioFinal,
       tipo: producto.tipo,
       carne: carne ? carne.es : null,
       carneEn: carne ? carne.en : null,
       cantidad: 1
     });
+  }
+
+  renderCarrito();
+}
+
   }
 
   renderCarrito();
