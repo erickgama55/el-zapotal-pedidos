@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -349,6 +348,40 @@ button:disabled {
   font-size: 13px;
   min-width: 15px;
   text-align: center;
+}
+
+.note-suggestions {
+  margin-top: 15px;
+}
+
+.note-suggestions-title {
+  margin: 0 0 9px;
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.note-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.note-chip {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--cream);
+  color: var(--green);
+  padding: 8px 12px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background .2s, color .2s, border-color .2s;
+}
+
+.note-chip.active {
+  background: var(--green);
+  border-color: var(--green);
+  color: white;
 }
 
 .cart-note {
@@ -825,10 +858,21 @@ button:disabled {
       </div>
     </div>
 
+    <div class="note-suggestions">
+      <p class="note-suggestions-title" data-i18n="noteSuggestionsTitle">¿Quieres agregar algo?</p>
+      <div class="note-chips" id="noteSuggestions">
+        <button type="button" class="note-chip" data-note-es="Más cebolla" data-note-en="Extra onion">Más cebolla</button>
+        <button type="button" class="note-chip" data-note-es="Sin crema" data-note-en="No sour cream">Sin crema</button>
+        <button type="button" class="note-chip" data-note-es="Hielos aparte" data-note-en="Ice on the side">Hielos aparte</button>
+        <button type="button" class="note-chip" data-note-es="Sin hielos" data-note-en="No ice">Sin hielos</button>
+        <button type="button" class="note-chip" data-note-es="Sin azúcar" data-note-en="No sugar">Sin azúcar</button>
+      </div>
+    </div>
+
     <textarea
       id="orderNote"
       class="cart-note"
-      placeholder="¿Alguna indicación especial para tu pedido?"
+      placeholder="Escríbenos tus indicaciones..."
       data-i18n-placeholder="notePlaceholder"
     ></textarea>
 
@@ -1044,7 +1088,8 @@ const T = {
     menuSubtitle: "Selecciona tus platillos y bebidas.",
     cartTitle: "Tu pedido",
     emptyCart: "Todavía no has agregado productos.",
-    notePlaceholder: "¿Alguna indicación especial para tu pedido?",
+    noteSuggestionsTitle: "¿Quieres agregar algo?",
+    notePlaceholder: "Escríbenos tus indicaciones...",
     total: "Total",
     sendOrder: "Enviar pedido",
     staffAccess: "Personal",
@@ -1101,7 +1146,8 @@ const T = {
     menuSubtitle: "Choose your food and drinks.",
     cartTitle: "Your order",
     emptyCart: "You haven't added any products yet.",
-    notePlaceholder: "Any special instructions for your order?",
+    noteSuggestionsTitle: "Would you like to add anything?",
+    notePlaceholder: "Write your instructions here...",
     total: "Total",
     sendOrder: "Place order",
     staffAccess: "Staff",
@@ -2349,6 +2395,7 @@ document.getElementById("sendOrderBtn").addEventListener("click", async () => {
     carrito = [];
 
     document.getElementById("orderNote").value = "";
+    document.querySelectorAll(".note-chip").forEach(button => button.classList.remove("active"));
 
     renderCarrito();
 
@@ -2856,6 +2903,33 @@ document.querySelectorAll(".staff-tab").forEach(button => {
 
 
 /* =========================================
+   SUGERENCIAS DE INDICACIONES DEL PEDIDO
+========================================= */
+
+document.querySelectorAll(".note-chip").forEach(button => {
+  button.addEventListener("click", () => {
+    const note = button.dataset[lang === "es" ? "noteEs" : "noteEn"];
+    const textarea = document.getElementById("orderNote");
+    const currentNotes = textarea.value
+      .split(",")
+      .map(item => item.trim())
+      .filter(Boolean);
+
+    const existingIndex = currentNotes.indexOf(note);
+
+    if (existingIndex >= 0) {
+      currentNotes.splice(existingIndex, 1);
+      button.classList.remove("active");
+    } else {
+      currentNotes.push(note);
+      button.classList.add("active");
+    }
+
+    textarea.value = currentNotes.join(", ");
+  });
+});
+
+/* =========================================
    21. CAMBIAR IDIOMA
 ========================================= */
 
@@ -2881,6 +2955,10 @@ function applyLanguage() {
       element.placeholder = T[lang][key];
     }
 
+  });
+
+  document.querySelectorAll(".note-chip").forEach(button => {
+    button.textContent = button.dataset[lang === "es" ? "noteEs" : "noteEn"];
   });
 
   document.getElementById("langBtn").textContent =
