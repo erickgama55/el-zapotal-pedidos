@@ -2124,7 +2124,10 @@ function abrirSelectorCarne(producto) {
   document.getElementById("meatOptions").innerHTML = carnesDisponibles.map((carne, index) => `
     <label class="meat-option">
       <input type="radio" name="meatChoice" value="${carne.id}" ${index === 0 ? "checked" : ""}>
-      <span>${lang === "es" ? carne.es : carne.en}</span>
+      <span>
+  ${lang === "es" ? carne.es : carne.en}
+  ${carne.id === "arrachera" ? " (+$30)" : ""}
+</span>
     </label>
   `).join("");
 
