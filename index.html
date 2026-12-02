@@ -1087,183 +1087,761 @@ const T = {
 // id, nombre, descripción, precio, categoría y tipo.
 // tipo: comida o bebida.
 
+
 const productos = [
 
-  // DESAYUNOS
+  // =====================================
+  // MENÚ DE ALMUERZO
+  // =====================================
+
   {
-    id: "desayuno1",
-    nombre: "Huevos al gusto",
-    nombreEn: "Eggs your way",
-    descripcion: "Acompañados de frijoles y tortillas.",
-    descripcionEn: "Served with beans and tortillas.",
+    id: "chilaquiles-verdes",
+    nombre: "Chilaquiles verdes",
+    nombreEn: "Green chilaquiles",
+    descripcion: "Chilaquiles verdes.",
+    descripcionEn: "Green chilaquiles.",
     precio: 95,
     categoria: "breakfast",
     tipo: "comida"
   },
   {
-    id: "desayuno2",
-    nombre: "Enchiladas",
-    nombreEn: "Enchiladas",
-    descripcion: "Enchiladas tradicionales con queso.",
-    descripcionEn: "Traditional enchiladas with cheese.",
+    id: "chilaquiles-verdes-carne",
+    nombre: "Chilaquiles verdes con carne",
+    nombreEn: "Green chilaquiles with meat",
+    descripcion: "Chilaquiles verdes con carne.",
+    descripcionEn: "Green chilaquiles with meat.",
+    precio: 120,
+    categoria: "breakfast",
+    tipo: "comida"
+  },
+  {
+    id: "chilaquiles-rojos",
+    nombre: "Chilaquiles rojos",
+    nombreEn: "Red chilaquiles",
+    descripcion: "Chilaquiles rojos.",
+    descripcionEn: "Red chilaquiles.",
+    precio: 95,
+    categoria: "breakfast",
+    tipo: "comida"
+  },
+  {
+    id: "chilaquiles-rojos-carne",
+    nombre: "Chilaquiles rojos con carne",
+    nombreEn: "Red chilaquiles with meat",
+    descripcion: "Chilaquiles rojos con carne.",
+    descripcionEn: "Red chilaquiles with meat.",
+    precio: 120,
+    categoria: "breakfast",
+    tipo: "comida"
+  },
+  {
+    id: "entomatadas",
+    nombre: "Entomatadas",
+    nombreEn: "Entomatadas",
+    descripcion: "Entomatadas tradicionales.",
+    descripcionEn: "Traditional entomatadas.",
+    precio: 95,
+    categoria: "breakfast",
+    tipo: "comida"
+  },
+  {
+    id: "entomatadas-carne",
+    nombre: "Entomatadas con carne",
+    nombreEn: "Entomatadas with meat",
+    descripcion: "Entomatadas con carne.",
+    descripcionEn: "Entomatadas with meat.",
+    precio: 120,
+    categoria: "breakfast",
+    tipo: "comida"
+  },
+  {
+    id: "enmiltomatadas",
+    nombre: "Enmiltomatadas",
+    nombreEn: "Enmiltomatadas",
+    descripcion: "Enmiltomatadas tradicionales.",
+    descripcionEn: "Traditional enmiltomatadas.",
+    precio: 95,
+    categoria: "breakfast",
+    tipo: "comida"
+  },
+  {
+    id: "enmiltomatadas-carne",
+    nombre: "Enmiltomatadas con carne",
+    nombreEn: "Enmiltomatadas with meat",
+    descripcion: "Enmiltomatadas con carne.",
+    descripcionEn: "Enmiltomatadas with meat.",
+    precio: 120,
+    categoria: "breakfast",
+    tipo: "comida"
+  },
+  {
+    id: "enfrijoladas",
+    nombre: "Enfrijoladas",
+    nombreEn: "Enfrijoladas",
+    descripcion: "Enfrijoladas tradicionales.",
+    descripcionEn: "Traditional enfrijoladas.",
+    precio: 95,
+    categoria: "breakfast",
+    tipo: "comida"
+  },
+  {
+    id: "enfrijoladas-carne",
+    nombre: "Enfrijoladas con carne",
+    nombreEn: "Enfrijoladas with meat",
+    descripcion: "Enfrijoladas con carne.",
+    descripcionEn: "Enfrijoladas with meat.",
+    precio: 120,
+    categoria: "breakfast",
+    tipo: "comida"
+  },
+  {
+    id: "huevos",
+    nombre: "Huevos al gusto",
+    nombreEn: "Eggs your way",
+    descripcion: "Huevos preparados al gusto.",
+    descripcionEn: "Eggs prepared your way.",
+    precio: 100,
+    categoria: "breakfast",
+    tipo: "comida"
+  },
+  {
+    id: "omelette-oaxaqueno",
+    nombre: "Omelette oaxaqueño",
+    nombreEn: "Oaxacan omelette",
+    descripcion: "Omelette oaxaqueño.",
+    descripcionEn: "Oaxacan-style omelette.",
     precio: 110,
     categoria: "breakfast",
     tipo: "comida"
   },
   {
-    id: "desayuno3",
-    nombre: "Chilaquiles",
-    nombreEn: "Chilaquiles",
-    descripcion: "Totopos bañados en salsa roja o verde.",
-    descripcionEn: "Tortilla chips with red or green salsa.",
+    id: "pancita",
+    nombre: "Pancita",
+    nombreEn: "Pancita",
+    descripcion: "Pancita de la casa.",
+    descripcionEn: "House-style pancita.",
     precio: 110,
+    categoria: "breakfast",
+    tipo: "comida"
+  },
+  {
+    id: "tacos-enchilados-almuerzo",
+    nombre: "Tacos enchilados",
+    nombreEn: "Enchilada-style tacos",
+    descripcion: "Tacos enchilados.",
+    descripcionEn: "Enchilada-style tacos.",
+    precio: 115,
+    categoria: "breakfast",
+    tipo: "comida"
+  },
+  {
+    id: "salsa-carne-frita",
+    nombre: "Salsa de carne frita",
+    nombreEn: "Fried meat in salsa",
+    descripcion: "Salsa de carne frita.",
+    descripcionEn: "Fried meat in salsa.",
+    precio: 130,
     categoria: "breakfast",
     tipo: "comida"
   },
 
-  // ANTOJITOS
+  // =====================================
+  // BEBIDAS CALIENTES
+  // =====================================
+
   {
-    id: "antojito1",
+    id: "atole-panela",
+    nombre: "Atole de panela",
+    nombreEn: "Panela atole",
+    descripcion: "Sujeto a disponibilidad.",
+    descripcionEn: "Subject to availability.",
+    precio: 45,
+    categoria: "hotDrinks",
+    tipo: "bebida"
+  },
+  {
+    id: "champurrado",
+    nombre: "Champurrado",
+    nombreEn: "Champurrado",
+    descripcion: "Sujeto a disponibilidad.",
+    descripcionEn: "Subject to availability.",
+    precio: 45,
+    categoria: "hotDrinks",
+    tipo: "bebida"
+  },
+  {
+    id: "chocolate-leche",
+    nombre: "Chocolate de leche",
+    nombreEn: "Milk chocolate",
+    descripcion: "Chocolate tradicional de leche.",
+    descripcionEn: "Traditional milk chocolate.",
+    precio: 45,
+    categoria: "hotDrinks",
+    tipo: "bebida"
+  },
+  {
+    id: "chocolate-agua",
+    nombre: "Chocolate de agua",
+    nombreEn: "Water-based chocolate",
+    descripcion: "Chocolate tradicional de agua.",
+    descripcionEn: "Traditional water-based chocolate.",
+    precio: 45,
+    categoria: "hotDrinks",
+    tipo: "bebida"
+  },
+  {
+    id: "cafe",
+    nombre: "Café",
+    nombreEn: "Coffee",
+    descripcion: "Café individual.",
+    descripcionEn: "Single coffee.",
+    precio: 35,
+    categoria: "hotDrinks",
+    tipo: "bebida"
+  },
+  {
+    id: "cafe-refill",
+    nombre: "Café con refill",
+    nombreEn: "Coffee with refill",
+    descripcion: "Café con refill.",
+    descripcionEn: "Coffee with refill.",
+    precio: 50,
+    categoria: "hotDrinks",
+    tipo: "bebida"
+  },
+  {
+    id: "te",
+    nombre: "Té natural o de sobre",
+    nombreEn: "Natural tea or tea bag",
+    descripcion: "Té natural o de sobre.",
+    descripcionEn: "Natural tea or tea bag.",
+    precio: 35,
+    categoria: "hotDrinks",
+    tipo: "bebida"
+  },
+
+  // =====================================
+  // PAN
+  // =====================================
+
+  {
+    id: "pan-10",
+    nombre: "Pan (pieza de $10)",
+    nombreEn: "Bread ($10 piece)",
+    descripcion: "Precio según la pieza.",
+    descripcionEn: "Price depends on the piece.",
+    precio: 10,
+    categoria: "hotDrinks",
+    tipo: "comida"
+  },
+  {
+    id: "pan-15",
+    nombre: "Pan (pieza de $15)",
+    nombreEn: "Bread ($15 piece)",
+    descripcion: "Precio según la pieza.",
+    descripcionEn: "Price depends on the piece.",
+    precio: 15,
+    categoria: "hotDrinks",
+    tipo: "comida"
+  },
+
+  // =====================================
+  // MENÚ DE COMIDA - A PARTIR DE LAS 2 PM
+  // =====================================
+
+  {
+    id: "sopa-caldosa",
+    nombre: "Sopa caldosa",
+    nombreEn: "Soup",
+    descripcion: "Sopa caldosa.",
+    descripcionEn: "Traditional soup.",
+    precio: 50,
+    categoria: "lunch",
+    tipo: "comida"
+  },
+  {
+    id: "arroz",
+    nombre: "Arroz",
+    nombreEn: "Rice",
+    descripcion: "Porción de arroz.",
+    descripcionEn: "Serving of rice.",
+    precio: 50,
+    categoria: "lunch",
+    tipo: "comida"
+  },
+  {
+    id: "tacos-dorados",
     nombre: "Tacos dorados",
     nombreEn: "Crispy tacos",
-    descripcion: "Acompañados de lechuga, crema y queso.",
-    descripcionEn: "Served with lettuce, cream and cheese.",
-    precio: 85,
-    categoria: "hot",
+    descripcion: "Tacos dorados.",
+    descripcionEn: "Crispy tacos.",
+    precio: 90,
+    categoria: "lunch",
     tipo: "comida"
   },
   {
-    id: "antojito2",
-    nombre: "Pozole rojo",
-    nombreEn: "Red pozole",
-    descripcion: "Tradicional pozole de la casa.",
-    descripcionEn: "Traditional homemade pozole.",
-    precio: 110,
-    categoria: "hot",
+    id: "tacos-enchilados-comida",
+    nombre: "Tacos enchilados",
+    nombreEn: "Enchilada-style tacos",
+    descripcion: "Tacos enchilados.",
+    descripcionEn: "Enchilada-style tacos.",
+    precio: 115,
+    categoria: "lunch",
     tipo: "comida"
   },
   {
-    id: "antojito3",
-    nombre: "Pancita",
-    nombreEn: "Beef tripe soup",
-    descripcion: "Preparación tradicional.",
-    descripcionEn: "Traditional homemade preparation.",
+    id: "tlayuda-sencilla",
+    nombre: "Tlayuda sencilla",
+    nombreEn: "Plain tlayuda",
+    descripcion: "Tlayuda sencilla.",
+    descripcionEn: "Plain tlayuda.",
     precio: 120,
-    categoria: "hot",
+    categoria: "lunch",
     tipo: "comida"
   },
-
-  // COMIDA
   {
-    id: "comida1",
-    nombre: "Mole negro",
-    nombreEn: "Black mole",
-    descripcion: "Mole negro tradicional.",
-    descripcionEn: "Traditional Oaxacan black mole.",
+    id: "tlayuda-carne",
+    nombre: "Tlayuda con carne",
+    nombreEn: "Tlayuda with meat",
+    descripcion: "Tlayuda con carne.",
+    descripcionEn: "Tlayuda with meat.",
+    precio: 170,
+    categoria: "lunch",
+    tipo: "comida"
+  },
+  {
+    id: "arrachera",
+    nombre: "Arrachera con guarnición",
+    nombreEn: "Skirt steak with sides",
+    descripcion: "Arrachera acompañada de guarnición.",
+    descripcionEn: "Skirt steak served with sides.",
     precio: 160,
     categoria: "lunch",
     tipo: "comida"
   },
   {
-    id: "comida2",
-    nombre: "Cochinita pibil",
-    nombreEn: "Cochinita pibil",
-    descripcion: "Cerdo preparado al estilo tradicional.",
-    descripcionEn: "Traditional slow-cooked pork.",
-    precio: 145,
+    id: "cecina",
+    nombre: "Cecina con guarnición",
+    nombreEn: "Cecina with sides",
+    descripcion: "Cecina acompañada de guarnición.",
+    descripcionEn: "Cecina served with sides.",
+    precio: 125,
     categoria: "lunch",
     tipo: "comida"
   },
   {
-    id: "comida3",
-    nombre: "Costilla con verdolagas",
-    nombreEn: "Pork ribs with purslane",
-    descripcion: "Costilla preparada en salsa de la casa.",
-    descripcionEn: "Pork ribs in homemade sauce.",
-    precio: 155,
+    id: "tasajo",
+    nombre: "Tasajo con guarnición",
+    nombreEn: "Tasajo with sides",
+    descripcion: "Tasajo acompañado de guarnición.",
+    descripcionEn: "Tasajo served with sides.",
+    precio: 125,
+    categoria: "lunch",
+    tipo: "comida"
+  },
+  {
+    id: "chorizo",
+    nombre: "Chorizo con guarnición",
+    nombreEn: "Chorizo with sides",
+    descripcion: "Chorizo acompañado de guarnición.",
+    descripcionEn: "Chorizo served with sides.",
+    precio: 125,
+    categoria: "lunch",
+    tipo: "comida"
+  },
+  {
+    id: "milanesa-pollo",
+    nombre: "Milanesa de pollo",
+    nombreEn: "Chicken milanesa",
+    descripcion: "Milanesa de pollo.",
+    descripcionEn: "Chicken milanesa.",
+    precio: 130,
+    categoria: "lunch",
+    tipo: "comida"
+  },
+  {
+    id: "alambre-una-carne",
+    nombre: "Alambre de una carne",
+    nombreEn: "Single-meat alambre",
+    descripcion: "Alambre de una carne.",
+    descripcionEn: "Alambre with one meat.",
+    precio: 130,
+    categoria: "lunch",
+    tipo: "comida"
+  },
+  {
+    id: "alambre-combinado",
+    nombre: "Alambre combinado",
+    nombreEn: "Mixed alambre",
+    descripcion: "Alambre combinado.",
+    descripcionEn: "Mixed alambre.",
+    precio: 150,
+    categoria: "lunch",
+    tipo: "comida"
+  },
+  {
+    id: "manitas-vinagreta",
+    nombre: "Manitas a la vinagreta",
+    nombreEn: "Pickled pork feet",
+    descripcion: "Manitas a la vinagreta.",
+    descripcionEn: "Pork feet in vinaigrette.",
+    precio: 90,
+    categoria: "lunch",
+    tipo: "comida"
+  },
+  {
+    id: "chile-relleno-guarnicion",
+    nombre: "Chile relleno con guarnición",
+    nombreEn: "Stuffed pepper with sides",
+    descripcion: "Chile relleno con guarnición.",
+    descripcionEn: "Stuffed pepper served with sides.",
+    precio: 90,
+    categoria: "lunch",
+    tipo: "comida"
+  },
+  {
+    id: "chile-relleno-sin-guarnicion",
+    nombre: "Chile relleno sin guarnición",
+    nombreEn: "Stuffed pepper without sides",
+    descripcion: "Chile relleno sin guarnición.",
+    descripcionEn: "Stuffed pepper without sides.",
+    precio: 45,
     categoria: "lunch",
     tipo: "comida"
   },
 
+  // =====================================
   // BEBIDAS
+  // =====================================
+
   {
-    id: "bebida1",
-    nombre: "Agua de sabor",
-    nombreEn: "Fruit water",
-    descripcion: "Agua fresca del día.",
-    descripcionEn: "Fresh homemade fruit water.",
-    precio: 30,
+    id: "agua-sabor-vaso",
+    nombre: "Agua de sabor (vaso)",
+    nombreEn: "Flavored water (glass)",
+    descripcion: "Vaso individual.",
+    descripcionEn: "Single glass.",
+    precio: 20,
     categoria: "drinks",
     tipo: "bebida"
   },
   {
-    id: "bebida2",
-    nombre: "Refresco",
-    nombreEn: "Soft drink",
-    descripcion: "Refresco embotellado.",
-    descripcionEn: "Bottled soft drink.",
-    precio: 35,
+    id: "agua-sabor-jarra",
+    nombre: "Agua de sabor (jarra)",
+    nombreEn: "Flavored water (pitcher)",
+    descripcion: "Jarra.",
+    descripcionEn: "Pitcher.",
+    precio: 90,
     categoria: "drinks",
     tipo: "bebida"
   },
   {
-    id: "bebida3",
+    id: "limonada-natural-vaso",
+    nombre: "Limonada natural (vaso)",
+    nombreEn: "Fresh lemonade (glass)",
+    descripcion: "Vaso individual.",
+    descripcionEn: "Single glass.",
+    precio: 45,
+    categoria: "drinks",
+    tipo: "bebida"
+  },
+  {
+    id: "limonada-natural-jarra",
+    nombre: "Limonada natural (jarra)",
+    nombreEn: "Fresh lemonade (pitcher)",
+    descripcion: "Jarra.",
+    descripcionEn: "Pitcher.",
+    precio: 115,
+    categoria: "drinks",
+    tipo: "bebida"
+  },
+  {
+    id: "limonada-mineral-vaso",
+    nombre: "Limonada mineral (vaso)",
+    nombreEn: "Sparkling lemonade (glass)",
+    descripcion: "Vaso individual.",
+    descripcionEn: "Single glass.",
+    precio: 50,
+    categoria: "drinks",
+    tipo: "bebida"
+  },
+  {
+    id: "limonada-mineral-jarra",
+    nombre: "Limonada mineral (jarra)",
+    nombreEn: "Sparkling lemonade (pitcher)",
+    descripcion: "Jarra.",
+    descripcionEn: "Pitcher.",
+    precio: 125,
+    categoria: "drinks",
+    tipo: "bebida"
+  },
+  {
+    id: "limonada-sabor-vaso",
+    nombre: "Limonada mineral de sabor a elegir (vaso)",
+    nombreEn: "Flavored sparkling lemonade (glass)",
+    descripcion: "Sabor a elegir.",
+    descripcionEn: "Choose your flavor.",
+    precio: 60,
+    categoria: "drinks",
+    tipo: "bebida"
+  },
+  {
+    id: "limonada-sabor-jarra",
+    nombre: "Limonada mineral de sabor a elegir (jarra)",
+    nombreEn: "Flavored sparkling lemonade (pitcher)",
+    descripcion: "Sabor a elegir.",
+    descripcionEn: "Choose your flavor.",
+    precio: 150,
+    categoria: "drinks",
+    tipo: "bebida"
+  },
+  {
+    id: "agua-mineral",
     nombre: "Agua mineral",
     nombreEn: "Sparkling water",
     descripcion: "Agua mineral.",
-    descripcionEn: "Sparkling mineral water.",
+    descripcionEn: "Sparkling water.",
     precio: 35,
     categoria: "drinks",
     tipo: "bebida"
   },
   {
-    id: "bebida4",
-    nombre: "Café",
-    nombreEn: "Coffee",
-    descripcion: "Café de la casa.",
-    descripcionEn: "House coffee.",
-    precio: 30,
+    id: "coca-cola",
+    nombre: "Coca Cola",
+    nombreEn: "Coca-Cola",
+    descripcion: "Refresco.",
+    descripcionEn: "Soft drink.",
+    precio: 35,
+    categoria: "drinks",
+    tipo: "bebida"
+  },
+  {
+    id: "fresca",
+    nombre: "Fresca",
+    nombreEn: "Fresca",
+    descripcion: "Refresco.",
+    descripcionEn: "Soft drink.",
+    precio: 35,
+    categoria: "drinks",
+    tipo: "bebida"
+  },
+  {
+    id: "boing",
+    nombre: "Boing",
+    nombreEn: "Boing",
+    descripcion: "Bebida Boing.",
+    descripcionEn: "Boing drink.",
+    precio: 40,
+    categoria: "drinks",
+    tipo: "bebida"
+  },
+  {
+    id: "mundet",
+    nombre: "Mundet",
+    nombreEn: "Mundet",
+    descripcion: "Refresco.",
+    descripcionEn: "Soft drink.",
+    precio: 40,
     categoria: "drinks",
     tipo: "bebida"
   },
 
+  // =====================================
   // CERVEZAS
+  // =====================================
+
   {
-    id: "cerveza1",
-    nombre: "Cerveza nacional",
-    nombreEn: "Domestic beer",
-    descripcion: "Cerveza individual.",
-    descripcionEn: "Individual beer.",
-    precio: 45,
+    id: "corona",
+    nombre: "Corona",
+    nombreEn: "Corona",
+    descripcion: "Cerveza Corona.",
+    descripcionEn: "Corona beer.",
+    precio: 35,
+    categoria: "beer",
+    tipo: "bebida"
+  },
+  {
+    id: "victoria",
+    nombre: "Victoria",
+    nombreEn: "Victoria",
+    descripcion: "Cerveza Victoria.",
+    descripcionEn: "Victoria beer.",
+    precio: 35,
+    categoria: "beer",
+    tipo: "bebida"
+  },
+  {
+    id: "modelo-especial",
+    nombre: "Modelo Especial",
+    nombreEn: "Modelo Especial",
+    descripcion: "Cerveza Modelo Especial.",
+    descripcionEn: "Modelo Especial beer.",
+    precio: 50,
+    categoria: "beer",
+    tipo: "bebida"
+  },
+  {
+    id: "negra-modelo",
+    nombre: "Negra Modelo",
+    nombreEn: "Negra Modelo",
+    descripcion: "Cerveza Negra Modelo.",
+    descripcionEn: "Negra Modelo beer.",
+    precio: 50,
     categoria: "beer",
     tipo: "bebida"
   },
 
-  // MICHELADAS
+  // =====================================
+  // BASES PARA CERVEZA
+  // =====================================
+
   {
-    id: "michelada1",
-    nombre: "Michelada",
-    nombreEn: "Michelada",
-    descripcion: "Preparada con limón y salsas.",
-    descripcionEn: "Prepared with lime and sauces.",
-    precio: 65,
+    id: "base-suero",
+    nombre: "Base suero",
+    nombreEn: "Suero mix",
+    descripcion: "Base para preparar cerveza.",
+    descripcionEn: "Beer preparation base.",
+    precio: 20,
+    categoria: "beerMix",
+    tipo: "bebida"
+  },
+  {
+    id: "base-michelada-clasica",
+    nombre: "Base michelada clásica",
+    nombreEn: "Classic michelada mix",
+    descripcion: "Base clásica.",
+    descripcionEn: "Classic michelada mix.",
+    precio: 25,
+    categoria: "beerMix",
+    tipo: "bebida"
+  },
+  {
+    id: "base-michelada-clamato",
+    nombre: "Base michelada con clamato",
+    nombreEn: "Michelada mix with clamato",
+    descripcion: "Base con clamato.",
+    descripcionEn: "Michelada mix with clamato.",
+    precio: 35,
+    categoria: "beerMix",
+    tipo: "bebida"
+  },
+  {
+    id: "base-michelada-sabor",
+    nombre: "Base michelada de sabor",
+    nombreEn: "Flavored michelada mix",
+    descripcion: "Base de sabor.",
+    descripcionEn: "Flavored michelada mix.",
+    precio: 35,
     categoria: "beerMix",
     tipo: "bebida"
   },
 
-  // MEZCAL
+  // =====================================
+  // MEZCALES
+  // =====================================
+
   {
-    id: "mezcal1",
-    nombre: "Shot de mezcal",
-    nombreEn: "Mezcal shot",
-    descripcion: "Shot de mezcal de la casa.",
-    descripcionEn: "House mezcal shot.",
+    id: "espadin-joven",
+    nombre: "Espadín joven artesanal",
+    nombreEn: "Artisanal young Espadín",
+    descripcion: "Mezcal artesanal.",
+    descripcionEn: "Artisanal mezcal.",
     precio: 70,
+    categoria: "mezcal",
+    tipo: "bebida"
+  },
+  {
+    id: "gusano-artesanal",
+    nombre: "Mezcal de gusano artesanal",
+    nombreEn: "Artisanal worm mezcal",
+    descripcion: "Mezcal artesanal.",
+    descripcionEn: "Artisanal mezcal.",
+    precio: 90,
+    categoria: "mezcal",
+    tipo: "bebida"
+  },
+  {
+    id: "sazon-artesanal",
+    nombre: "De Sazón artesanal",
+    nombreEn: "Artisanal De Sazón",
+    descripcion: "Mezcal artesanal.",
+    descripcionEn: "Artisanal mezcal.",
+    precio: 90,
+    categoria: "mezcal",
+    tipo: "bebida"
+  },
+  {
+    id: "arroqueno-artesanal",
+    nombre: "Arroqueño artesanal",
+    nombreEn: "Artisanal Arroqueño",
+    descripcion: "Mezcal artesanal.",
+    descripcionEn: "Artisanal mezcal.",
+    precio: 90,
+    categoria: "mezcal",
+    tipo: "bebida"
+  },
+  {
+    id: "tobala-artesanal",
+    nombre: "Tobalá artesanal",
+    nombreEn: "Artisanal Tobalá",
+    descripcion: "Mezcal artesanal.",
+    descripcionEn: "Artisanal mezcal.",
+    precio: 90,
+    categoria: "mezcal",
+    tipo: "bebida"
+  },
+  {
+    id: "pericon-artesanal",
+    nombre: "Pericón artesanal",
+    nombreEn: "Artisanal Pericón",
+    descripcion: "Mezcal artesanal.",
+    descripcionEn: "Artisanal mezcal.",
+    precio: 90,
+    categoria: "mezcal",
+    tipo: "bebida"
+  },
+  {
+    id: "cedron-artesanal",
+    nombre: "Cedrón artesanal",
+    nombreEn: "Artisanal Cedrón",
+    descripcion: "Mezcal artesanal.",
+    descripcionEn: "Artisanal mezcal.",
+    precio: 90,
+    categoria: "mezcal",
+    tipo: "bebida"
+  },
+  {
+    id: "mezcal-ancestral",
+    nombre: "Mezcal ancestral",
+    nombreEn: "Ancestral mezcal",
+    descripcion: "Mezcal ancestral.",
+    descripcionEn: "Ancestral mezcal.",
+    precio: 160,
+    categoria: "mezcal",
+    tipo: "bebida"
+  },
+  {
+    id: "mezcalina",
+    nombre: "Mezcalina",
+    nombreEn: "Mezcalina",
+    descripcion: "Mezcalina.",
+    descripcionEn: "Mezcalina.",
+    precio: 100,
+    categoria: "mezcal",
+    tipo: "bebida"
+  },
+  {
+    id: "curados-cremas",
+    nombre: "Curados y cremas",
+    nombreEn: "Infused mezcals and creams",
+    descripcion: "Consultar disponibilidad.",
+    descripcionEn: "Check availability.",
+    precio: 80,
     categoria: "mezcal",
     tipo: "bebida"
   }
 
 ];
+
 
 
 /* =========================================
