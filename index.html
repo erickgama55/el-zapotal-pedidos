@@ -2269,9 +2269,8 @@ document.getElementById("loginForm").addEventListener("submit", async event => {
       "auth/network-request-failed": "Error de conexión."
     };
 
-    errorElement.textContent = lang === "es"
-      ? (mensajes[error.code] || "No se pudo iniciar sesión.")
-      : "Could not sign in. Check your credentials and connection.";
+    errorElement.textContent =
+  "Error Firebase: " + error.code;
 
   } finally {
 
