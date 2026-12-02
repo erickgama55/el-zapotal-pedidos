@@ -1,541 +1,2423 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#17231c">
+
 <title>El Zapotal | Pedidos</title>
+
 <style>
-:root{--bg:#f5f4ef;--green:#183b2b;--green2:#254f3a;--gold:#d5a65a;--card:#fff;--text:#20251f;--muted:#777}
-*{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text)}
-header{background:var(--green);color:white;padding:18px 20px;position:sticky;top:0;z-index:5}
-header h1{margin:0;font-size:22px}header p{margin:4px 0 0;color:#d7dfd8;font-size:13px}
-.headerrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.lang{border:1px solid #ffffff60;border-radius:10px;background:transparent;color:white;padding:8px 12px;font-weight:700;cursor:pointer}
-nav{display:flex;gap:8px;flex-wrap:wrap;padding:12px;background:#e9e8e1}
-nav button{border:0;border-radius:12px;padding:11px 14px;background:white;font-weight:600;cursor:pointer}
-nav button.active{background:var(--green);color:white}
-main{max-width:950px;margin:auto;padding:18px}h2{margin-top:10px}
-.category{margin:25px 0 12px;font-size:19px}
-.menu-item{background:var(--card);padding:16px;border-radius:18px;margin:12px 0;display:flex;align-items:center;justify-content:space-between;gap:15px;box-shadow:0 2px 10px #00000008}
-.menu-item h3{margin:0 0 5px;font-size:17px}.menu-item p{margin:0;color:var(--muted);font-size:13px;line-height:1.45}
-.price{font-weight:700;margin-top:8px}.add{border:0;background:var(--green);color:white;border-radius:12px;width:46px;height:46px;font-size:24px;flex-shrink:0;cursor:pointer}
-.add:disabled,.primary:disabled{opacity:.6;cursor:not-allowed}
-.qty{display:flex;align-items:center;gap:8px;margin-top:10px}.qty button{border:0;border-radius:10px;padding:7px 12px;background:#e7ece7;font-weight:bold;cursor:pointer}
-.panel{background:white;padding:18px;border-radius:18px;margin:14px 0}
-.primary{border:0;border-radius:14px;padding:14px;width:100%;color:white;background:var(--green);font-weight:700;font-size:16px;cursor:pointer}
-.secondary{border:0;border-radius:12px;padding:10px 12px;background:#e8ece8;font-weight:600;margin:4px 4px 0 0;cursor:pointer}
-textarea,input{width:100%;border:1px solid #ddd;border-radius:12px;padding:12px;font:inherit;margin:8px 0}
-.order{background:white;padding:18px;border-radius:18px;margin:15px 0;border-left:5px solid var(--gold)}
-.order h3{margin-top:0}.order li{margin:6px 0}.status{display:inline-block;padding:6px 10px;background:#e8ece8;border-radius:20px;font-size:12px;margin:5px 0;font-weight:600}
-.hidden{display:none!important}footer{text-align:center;padding:25px;color:#777}
-.availability{padding:10px 13px;border-radius:12px;background:#eeeee8;color:#555;font-size:13px;margin:12px 0}
-.cartline{border-bottom:1px solid #eee;padding:12px 0}.cartline:last-child{border-bottom:0}
-.small{font-size:12px;color:var(--muted)}
-.link-btn{background:none;border:none;color:#2563eb;text-decoration:underline;cursor:pointer;margin-top:10px;padding:0;font:inherit}
-.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--green);color:#fff;padding:12px 18px;border-radius:12px;box-shadow:0 6px 20px #0003;z-index:20;font-size:14px}
+:root {
+  --green: #183b2b;
+  --green-dark: #10271d;
+  --green-light: #e6eee8;
+  --cream: #f5f4ef;
+  --white: #ffffff;
+  --text: #242820;
+  --muted: #777d74;
+  --border: #e4e6df;
+  --gold: #c49a55;
+  --red: #b83b35;
+  --orange: #d58a32;
+  --blue: #477da8;
+  --shadow: 0 8px 25px rgba(20,35,25,.08);
+  --radius: 16px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  background: var(--cream);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ENCABEZADO */
+
+.header {
+  background: var(--green-dark);
+  color: white;
+  padding: 18px 20px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 3px 12px rgba(0,0,0,.15);
+}
+
+.header-inner {
+  max-width: 1100px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.brand-name {
+  font-family: Georgia, serif;
+  font-size: 23px;
+  letter-spacing: 1px;
+  font-weight: bold;
+}
+
+.brand-tagline {
+  font-size: 11px;
+  color: #d6c7a8;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.header-btn {
+  border: 1px solid rgba(255,255,255,.3);
+  background: transparent;
+  color: white;
+  border-radius: 30px;
+  padding: 9px 13px;
+  font-size: 12px;
+}
+
+.header-btn:hover {
+  background: rgba(255,255,255,.12);
+}
+
+/* CONTENEDOR GENERAL */
+
+.container {
+  width: min(100% - 30px, 1100px);
+  margin: 25px auto 100px;
+}
+
+.section-title {
+  font-family: Georgia, serif;
+  color: var(--green);
+  font-size: 25px;
+  margin-bottom: 7px;
+}
+
+.section-subtitle {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+  margin-bottom: 22px;
+}
+
+/* PRESENTACIÓN */
+
+.hero {
+  background: linear-gradient(135deg, #183b2b, #294c38);
+  color: white;
+  padding: 28px 24px;
+  border-radius: var(--radius);
+  margin-bottom: 25px;
+  box-shadow: var(--shadow);
+}
+
+.hero h1 {
+  font-family: Georgia, serif;
+  font-size: clamp(25px, 5vw, 36px);
+  margin-bottom: 9px;
+}
+
+.hero p {
+  color: #d9e3d9;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.table-label {
+  display: inline-block;
+  margin-top: 16px;
+  background: rgba(255,255,255,.13);
+  padding: 8px 13px;
+  border-radius: 30px;
+  font-size: 12px;
+}
+
+/* CATEGORÍAS */
+
+.categories {
+  display: flex;
+  gap: 9px;
+  overflow-x: auto;
+  padding: 4px 0 14px;
+  margin-bottom: 12px;
+  scrollbar-width: thin;
+}
+
+.category-btn {
+  flex: 0 0 auto;
+  border: 1px solid var(--border);
+  background: white;
+  color: var(--green);
+  padding: 10px 16px;
+  border-radius: 30px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.category-btn.active {
+  background: var(--green);
+  color: white;
+  border-color: var(--green);
+}
+
+/* MENÚ */
+
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.product-card {
+  background: white;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  box-shadow: 0 3px 12px rgba(0,0,0,.035);
+  display: flex;
+  flex-direction: column;
+}
+
+.product-image {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: #e8e9e2;
+  object-fit: cover;
+}
+
+.product-content {
+  padding: 13px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.product-name {
+  font-family: Georgia, serif;
+  color: var(--green);
+  font-size: 16px;
+  line-height: 1.3;
+  margin-bottom: 6px;
+}
+
+.product-description {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+  flex: 1;
+  margin-bottom: 12px;
+}
+
+.product-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.product-price {
+  color: var(--green);
+  font-weight: bold;
+  font-size: 16px;
+}
+
+.add-btn {
+  border: none;
+  background: var(--green);
+  color: white;
+  border-radius: 30px;
+  padding: 9px 13px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.add-btn:hover {
+  background: var(--green-dark);
+}
+
+/* CARRITO */
+
+.cart-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 19px;
+  margin-top: 27px;
+  box-shadow: var(--shadow);
+}
+
+.cart-title {
+  font-family: Georgia, serif;
+  font-size: 22px;
+  color: var(--green);
+  margin-bottom: 15px;
+}
+
+.cart-empty {
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+  padding: 22px 10px;
+}
+
+.cart-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.cart-item-info {
+  flex: 1;
+}
+
+.cart-item-name {
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.cart-item-price {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.quantity-control {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.quantity-control button {
+  width: 29px;
+  height: 29px;
+  border: 1px solid var(--border);
+  background: var(--cream);
+  color: var(--green);
+  border-radius: 50%;
+  font-weight: bold;
+}
+
+.quantity-control span {
+  font-weight: bold;
+  font-size: 13px;
+  min-width: 15px;
+  text-align: center;
+}
+
+.cart-note {
+  width: 100%;
+  min-height: 75px;
+  resize: vertical;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  margin-top: 15px;
+  outline: none;
+  font-size: 13px;
+}
+
+.cart-note:focus,
+.input-field:focus {
+  border-color: var(--green);
+}
+
+.cart-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 18px;
+  font-weight: bold;
+  color: var(--green);
+  margin: 17px 0;
+}
+
+.primary-btn {
+  width: 100%;
+  border: none;
+  background: var(--green);
+  color: white;
+  padding: 15px;
+  border-radius: 10px;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.primary-btn:hover {
+  background: var(--green-dark);
+}
+
+/* PANEL DEL PERSONAL */
+
+.staff-panel {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+}
+
+.staff-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0;
+}
+
+.staff-tab {
+  flex: 1;
+  min-width: 95px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: white;
+  color: var(--green);
+  padding: 11px 9px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.staff-tab.active {
+  background: var(--green);
+  color: white;
+}
+
+.orders-list {
+  display: grid;
+  gap: 13px;
+}
+
+.order-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--orange);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.order-card.ready {
+  border-left-color: #37875a;
+}
+
+.order-card.delivered {
+  border-left-color: #777;
+  opacity: .75;
+}
+
+.order-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.order-table {
+  color: var(--green);
+  font-weight: bold;
+  font-size: 17px;
+}
+
+.order-time {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.order-items {
+  list-style: none;
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+
+.order-items li {
+  font-size: 13px;
+  padding: 5px 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.order-note {
+  background: var(--cream);
+  padding: 10px;
+  border-radius: 8px;
+  margin-top: 10px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.order-status {
+  display: inline-block;
+  border-radius: 20px;
+  background: #fff1d9;
+  color: #885b16;
+  padding: 6px 10px;
+  font-size: 11px;
+  font-weight: bold;
+  margin-top: 10px;
+}
+
+.order-status.ready {
+  background: #e2f3e7;
+  color: #28633d;
+}
+
+.order-status.delivered {
+  background: #ededed;
+  color: #555;
+}
+
+.order-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 13px;
+}
+
+.action-btn {
+  border: none;
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: var(--green);
+  color: white;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.action-btn.secondary {
+  background: #e8eee9;
+  color: var(--green);
+}
+
+.action-btn.deliver {
+  background: #37875a;
+}
+
+/* ACCESO */
+
+.login-card {
+  max-width: 420px;
+  margin: 35px auto;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 25px;
+  box-shadow: var(--shadow);
+}
+
+.login-card h2 {
+  font-family: Georgia, serif;
+  color: var(--green);
+  margin-bottom: 8px;
+}
+
+.login-card p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+  margin-bottom: 20px;
+}
+
+.input-field {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 13px;
+  margin-bottom: 12px;
+  outline: none;
+  font-size: 13px;
+}
+
+.login-error {
+  color: var(--red);
+  font-size: 12px;
+  margin: 5px 0 12px;
+}
+
+/* AVISOS */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 25px;
+  transform: translateX(-50%);
+  background: var(--green-dark);
+  color: white;
+  padding: 13px 20px;
+  border-radius: 30px;
+  font-size: 13px;
+  box-shadow: var(--shadow);
+  z-index: 500;
+  max-width: calc(100% - 30px);
+  text-align: center;
+}
+
+.footer {
+  text-align: center;
+  padding: 25px 15px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* PANTALLAS GRANDES */
+
+@media (min-width: 700px) {
+  .menu-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .container {
+    margin-top: 35px;
+  }
+
+  .hero {
+    padding: 38px;
+  }
+}
+
+/* CELULARES */
+
+@media (max-width: 420px) {
+  .brand-name {
+    font-size: 19px;
+  }
+
+  .brand-tagline {
+    font-size: 9px;
+  }
+
+  .header {
+    padding: 14px 12px;
+  }
+
+  .header-btn {
+    padding: 8px 10px;
+    font-size: 11px;
+  }
+
+  .container {
+    width: calc(100% - 22px);
+  }
+
+  .menu-grid {
+    gap: 9px;
+  }
+
+  .product-content {
+    padding: 10px;
+  }
+
+  .product-name {
+    font-size: 14px;
+  }
+
+  .product-description {
+    font-size: 10px;
+  }
+
+  .product-price {
+    font-size: 14px;
+  }
+
+  .add-btn {
+    padding: 8px 10px;
+    font-size: 10px;
+  }
+}
 </style>
 </head>
+
 <body>
-<header>
-  <div class="headerrow">
-    <div><h1>El Zapotal</h1><p id="tagline">Sazón y Tradición · Pedidos digitales</p></div>
-    <button class="lang" id="langToggle" type="button">🇺🇸 English</button>
+
+<!-- ENCABEZADO -->
+<header class="header">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-name">EL ZAPOTAL</div>
+      <div class="brand-tagline" data-i18n="tagline">Sazón y Tradición</div>
+    </div>
+
+    <div class="header-actions">
+      <button class="header-btn" id="langBtn">EN</button>
+      <button class="header-btn" id="staffAccessBtn" data-i18n="staffAccess">
+        Personal
+      </button>
+    </div>
   </div>
 </header>
-<nav id="nav">
-  <button type="button" data-view="menu" class="active" id="navMenu">Menú</button>
-  <button type="button" data-view="todos" id="navTodos">Pedidos</button>
-  <button type="button" data-view="cocina" id="navKitchen">Cocina</button>
-  <button type="button" data-view="barra" id="navBar">Barra</button>
-  <button type="button" id="navStaff" class="hidden">Personal</button>
-</nav>
-<main>
-<section id="menu">
-  <h2 id="mesaTitulo">Menú</h2>
-  <p id="menuIntro">Selecciona tus platillos y bebidas.</p>
-  <div id="menuLista"></div>
-  <div class="panel">
-    <h2 id="cartTitle">Tu pedido</h2>
-    <div id="carrito"></div>
-    <textarea id="nota" maxlength="400" placeholder="Observaciones generales de tu pedido"></textarea>
-    <button type="button" class="primary" id="enviar">Enviar pedido</button>
-  </div>
-</section>
-<section id="staffLogin" class="hidden">
-  <div class="panel">
-    <h2 id="loginTitle">Acceso del personal</h2>
-    <input id="staffEmail" type="email" autocomplete="username" placeholder="Correo">
-    <input id="staffPassword" type="password" autocomplete="current-password" placeholder="Contraseña">
-    <button type="button" class="primary" id="staffLoginBtn">Iniciar sesión</button>
-    <button type="button" id="forgotPasswordBtn" class="link-btn">¿Olvidaste tu contraseña?</button>
-    <p id="loginError" class="small"></p>
-  </div>
-</section>
-<section id="todos" class="hidden"><h2 id="allTitle">Todos los pedidos</h2><div id="pedidosTodos"></div></section>
-<section id="cocina" class="hidden"><h2 id="kitchenTitle">Pedidos de cocina</h2><div id="pedidosCocina"></div></section>
-<section id="barra" class="hidden"><h2 id="barTitle">Pedidos de barra</h2><div id="pedidosBarra"></div></section>
-</main>
-<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
-<footer id="footer">El Zapotal · Sistema digital de pedidos</footer>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script>
-const firebaseConfig = {
-  apiKey: "AIzaSyA0K2fZUXfNuPtLTQFGS4X17cdSsYp9QNU",
-  authDomain: "el-zapotal-pedidos.firebaseapp.com",
-  projectId: "el-zapotal-pedidos",
-  storageBucket: "el-zapotal-pedidos.firebasestorage.app",
-  messagingSenderId: "603607961612",
-  appId: "1:603607961612:web:50647440c4a914780c5e29"
-};
-firebase.initializeApp(firebaseConfig);
-const db = firebase.firestore();
-const auth = firebase.auth();
 
+<!-- PÁGINA DEL COMENSAL -->
+<main id="customerPage" class="container">
+
+  <section class="hero">
+    <h1 data-i18n="welcome">Bienvenido a El Zapotal</h1>
+    <p data-i18n="intro">
+      Disfruta nuestra cocina, sazón y tradición.
+      Haz tu pedido directamente desde tu mesa.
+    </p>
+
+    <div class="table-label">
+      <span data-i18n="table">Mesa</span>:
+      <strong id="tableNumber">General</strong>
+    </div>
+  </section>
+
+  <section id="menuSection">
+    <h2 class="section-title" data-i18n="menuTitle">
+      Nuestro menú
+    </h2>
+
+    <p class="section-subtitle" data-i18n="menuSubtitle">
+      Selecciona tus platillos y bebidas.
+    </p>
+
+    <nav class="categories" id="categories">
+      <button class="category-btn active" data-category="all">
+        Todo
+      </button>
+
+      <button class="category-btn" data-category="breakfast">
+        Desayunos
+      </button>
+
+      <button class="category-btn" data-category="hot">
+        Antojitos
+      </button>
+
+      <button class="category-btn" data-category="lunch">
+        Comida
+      </button>
+
+      <button class="category-btn" data-category="drinks">
+        Bebidas
+      </button>
+
+      <button class="category-btn" data-category="beer">
+        Cervezas
+      </button>
+
+      <button class="category-btn" data-category="beerMix">
+        Micheladas
+      </button>
+
+      <button class="category-btn" data-category="mezcal">
+        Mezcal
+      </button>
+    </nav>
+
+    <div class="menu-grid" id="menuGrid">
+      <!-- Los productos se insertarán mediante JavaScript -->
+    </div>
+  </section>
+
+  <!-- CARRITO -->
+  <section class="cart-card" id="cartSection">
+
+    <h2 class="cart-title" data-i18n="cartTitle">
+      Tu pedido
+    </h2>
+
+    <div id="cartItems">
+      <div class="cart-empty" data-i18n="emptyCart">
+        Todavía no has agregado productos.
+      </div>
+    </div>
+
+    <textarea
+      id="orderNote"
+      class="cart-note"
+      placeholder="¿Alguna indicación especial para tu pedido?"
+      data-i18n-placeholder="notePlaceholder"
+    ></textarea>
+
+    <div class="cart-total">
+      <span data-i18n="total">Total</span>
+      <span id="cartTotal">$0.00</span>
+    </div>
+
+    <button class="primary-btn" id="sendOrderBtn" data-i18n="sendOrder">
+      Enviar pedido
+    </button>
+
+  </section>
+</main>
+
+<!-- ACCESO DEL PERSONAL -->
+<main id="loginPage" class="container hidden">
+
+  <section class="login-card">
+    <h2 data-i18n="staffLogin">Acceso del personal</h2>
+
+    <p data-i18n="loginDescription">
+      Ingresa con la cuenta autorizada de El Zapotal.
+    </p>
+
+    <form id="loginForm">
+
+      <input
+        type="email"
+        id="staffEmail"
+        class="input-field"
+        placeholder="Correo electrónico"
+        autocomplete="username"
+        required
+      >
+
+      <input
+        type="password"
+        id="staffPassword"
+        class="input-field"
+        placeholder="Contraseña"
+        autocomplete="current-password"
+        required
+      >
+
+      <div id="loginError" class="login-error"></div>
+
+      <button
+        type="submit"
+        class="primary-btn"
+        id="loginBtn"
+        data-i18n="loginButton"
+      >
+        Iniciar sesión
+      </button>
+
+    </form>
+
+    <button
+      type="button"
+      id="forgotPasswordBtn"
+      class="header-btn"
+      style="color:var(--green);border-color:var(--border);margin-top:14px;width:100%;"
+      data-i18n="forgotPassword"
+    >
+      Recuperar contraseña
+    </button>
+
+    <button
+      type="button"
+      id="backToMenuBtn"
+      class="header-btn"
+      style="color:var(--green);border-color:var(--border);margin-top:9px;width:100%;"
+      data-i18n="backToMenu"
+    >
+      Volver al menú
+    </button>
+
+  </section>
+</main>
+
+<!-- PANEL DEL PERSONAL -->
+<main id="staffPage" class="container hidden">
+
+  <section class="staff-panel">
+
+    <div class="order-header">
+      <div>
+        <h2 class="section-title" data-i18n="staffPanel">
+          Panel de pedidos
+        </h2>
+
+        <p class="section-subtitle" data-i18n="staffSubtitle">
+          Administración de pedidos de El Zapotal.
+        </p>
+      </div>
+
+      <button
+        class="header-btn"
+        id="logoutBtn"
+        style="background:var(--green);"
+        data-i18n="logout"
+      >
+        Salir
+      </button>
+    </div>
+
+    <nav class="staff-tabs">
+
+      <button class="staff-tab active" data-view="all" data-i18n="allOrders">
+        Todos
+      </button>
+
+      <button class="staff-tab" data-view="kitchen" data-i18n="kitchen">
+        Cocina
+      </button>
+
+      <button class="staff-tab" data-view="bar" data-i18n="bar">
+        Barra
+      </button>
+
+    </nav>
+
+    <div id="ordersList" class="orders-list">
+
+      <div class="cart-empty" data-i18n="loadingOrders">
+        Cargando pedidos...
+      </div>
+
+    </div>
+
+  </section>
+</main>
+
+<!-- AVISO EMERGENTE -->
+<div id="toast" class="toast hidden"></div>
+
+<!-- PIE DE PÁGINA -->
+<footer class="footer">
+  <p>EL ZAPOTAL · SAZÓN Y TRADICIÓN</p>
+  <p style="margin-top:5px;">San Agustín Etla, Oaxaca</p>
+</footer>
+
+<!-- FIREBASE -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+/* =========================================
+   1. CONFIGURACIÓN FIREBASE
+========================================= */
+
+// IMPORTANTE:
+// Sustituye estos valores por los de tu proyecto Firebase.
+
+const firebaseConfig = {
+  apiKey: "TU_API_KEY",
+  authDomain: "TU_PROYECTO.firebaseapp.com",
+  projectId: "TU_PROYECTO",
+  storageBucket: "TU_PROYECTO.firebasestorage.app",
+  messagingSenderId: "TU_MESSAGING_SENDER_ID",
+  appId: "TU_APP_ID"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+const ordenesRef = db.collection("ordenes");
+
+
+/* =========================================
+   2. VARIABLES GENERALES
+========================================= */
+
+let lang = "es";
+let mesa = new URLSearchParams(window.location.search).get("mesa") || "General";
+
+let carrito = [];
+let pedidos = [];
+
+let vista = "all";
 let staffUser = null;
-let pendingStaffView = "todos";
-const mesa = new URLSearchParams(window.location.search).get("mesa") || "Sin asignar";
-let lang = localStorage.getItem("zapotal-lang") || "es";
-let carrito = {}, pedidos = [], vista = "menu";
-const staffViews = ["todos", "cocina", "barra"];
+let unsubscribePedidos = null;
+
+document.getElementById("tableNumber").textContent = mesa;
+
+
+/* =========================================
+   3. TRADUCCIONES
+========================================= */
 
 const T = {
   es: {
-    tagline: "Sazón y Tradición · Pedidos digitales", menu: "Menú", orders: "Pedidos", kitchen: "Cocina", bar: "Barra",
-    intro: "Selecciona tus platillos y bebidas.", cart: "Tu pedido", note: "Observaciones generales de tu pedido",
-    send: "Enviar pedido", sending: "Enviando...", all: "Todos los pedidos", kitchenOrders: "Pedidos de cocina",
-    barOrders: "Pedidos de barra", footer: "El Zapotal · Sistema digital de pedidos", empty: "Tu carrito está vacío.",
-    add: "Agrega productos antes de enviar.", sent: "¡Pedido enviado!",
-    sendError: "No se pudo enviar el pedido. Intenta nuevamente.", statusError: "No se pudo actualizar el estado.",
-    total: "Total", table: "Mesa", pendiente: "Pendiente", pending: "Pendiente",
-    preparando: "Preparando", preparing: "Preparando", listo: "Listo", ready: "Listo",
-    entregado: "Entregado", delivered: "Entregado", noteLabel: "Nota",
-    noOrders: "No hay pedidos por el momento.",
-    availabilityBreakfast: "Desayunos disponibles hasta las 2:00 p. m.",
-    availabilityLunch: "Menú de comida a partir de las 2:00 p. m.",
-    hot: "Bebidas calientes", breakfast: "Desayunos", lunch: "Comida", drinks: "Bebidas",
-    beer: "Cervezas", beerMix: "Preparaciones para cerveza", mezcal: "Mezcales",
-    addItem: "Agregar", orderStatus: "Estado", login: "Acceso del personal",
-    loginBtn: "Iniciar sesión", logout: "Cerrar sesión", loginError: "Correo o contraseña incorrectos.",
-    forgotBtn: "¿Olvidaste tu contraseña?", enterEmail: "Escribe primero tu correo electrónico.",
-    resetSent: "Si el correo está registrado, recibirás un mensaje para restablecer tu contraseña.",
-    resetError: "No se pudo enviar el correo. Verifica la dirección e intenta de nuevo."
+    tagline: "Sazón y Tradición",
+    welcome: "Bienvenido a El Zapotal",
+    intro: "Disfruta nuestra cocina, sazón y tradición. Haz tu pedido directamente desde tu mesa.",
+    table: "Mesa",
+    menuTitle: "Nuestro menú",
+    menuSubtitle: "Selecciona tus platillos y bebidas.",
+    cartTitle: "Tu pedido",
+    emptyCart: "Todavía no has agregado productos.",
+    notePlaceholder: "¿Alguna indicación especial para tu pedido?",
+    total: "Total",
+    sendOrder: "Enviar pedido",
+    staffAccess: "Personal",
+    staffLogin: "Acceso del personal",
+    loginDescription: "Ingresa con la cuenta autorizada de El Zapotal.",
+    loginButton: "Iniciar sesión",
+    forgotPassword: "Recuperar contraseña",
+    backToMenu: "Volver al menú",
+    staffPanel: "Panel de pedidos",
+    staffSubtitle: "Administración de pedidos de El Zapotal.",
+    logout: "Salir",
+    allOrders: "Todos",
+    kitchen: "Cocina",
+    bar: "Barra",
+    loadingOrders: "Cargando pedidos...",
+    all: "Todo",
+    breakfast: "Desayunos",
+    hot: "Antojitos",
+    lunch: "Comida",
+    drinks: "Bebidas",
+    beer: "Cervezas",
+    beerMix: "Micheladas",
+    mezcal: "Mezcal",
+    add: "Agregar",
+    preparing: "Preparando",
+    pending: "Pendiente",
+    ready: "Listo",
+    delivered: "Entregado",
+    orderSent: "¡Pedido enviado correctamente!",
+    sendError: "No se pudo enviar el pedido.",
+    noProducts: "Agrega productos antes de enviar.",
+    loginError: "No se pudo iniciar sesión.",
+    noOrders: "No hay pedidos todavía.",
+    order: "Pedido",
+    note: "Nota",
+    kitchenStatus: "Estado de cocina",
+    barStatus: "Estado de barra",
+    startPreparing: "Preparar",
+    markReady: "Marcar listo",
+    deliver: "Entregar pedido",
+    orderDelivered: "Pedido entregado",
+    forgotSent: "Revisa tu correo para recuperar tu contraseña.",
+    resetError: "No se pudo enviar el correo.",
+    loginLoading: "Ingresando..."
   },
+
   en: {
-    tagline: "Tradition & Flavor · Digital ordering", menu: "Menu", orders: "Orders", kitchen: "Kitchen", bar: "Bar",
-    intro: "Choose your food and drinks.", cart: "Your order", note: "General order notes",
-    send: "Send order", sending: "Sending...", all: "All orders", kitchenOrders: "Kitchen orders",
-    barOrders: "Bar orders", footer: "El Zapotal · Digital ordering system", empty: "Your cart is empty.",
-    add: "Please add items before sending.", sent: "Order sent!",
-    sendError: "Could not send your order. Please try again.", statusError: "Could not update order status.",
-    total: "Total", table: "Table", pendiente: "Pending", pending: "Pending",
-    preparando: "Preparing", preparing: "Preparing", listo: "Ready", ready: "Ready",
-    entregado: "Delivered", delivered: "Delivered", noteLabel: "Note",
-    noOrders: "There are no orders right now.",
-    availabilityBreakfast: "Breakfast menu available until 2:00 PM.",
-    availabilityLunch: "Lunch menu available from 2:00 PM.",
-    hot: "Hot drinks", breakfast: "Breakfast", lunch: "Lunch", drinks: "Drinks",
-    beer: "Beer", beerMix: "Beer add-ons", mezcal: "Mezcal",
-    addItem: "Add", orderStatus: "Status", login: "Staff login",
-    loginBtn: "Sign in", logout: "Log out", loginError: "Incorrect email or password.",
-    forgotBtn: "Forgot your password?", enterEmail: "Please enter your email address first.",
-    resetSent: "If that email is registered, you will receive a password reset link.",
-    resetError: "Could not send email. Check the address and try again."
+    tagline: "Flavor and Tradition",
+    welcome: "Welcome to El Zapotal",
+    intro: "Enjoy our traditional cuisine. Place your order directly from your table.",
+    table: "Table",
+    menuTitle: "Our menu",
+    menuSubtitle: "Choose your food and drinks.",
+    cartTitle: "Your order",
+    emptyCart: "You haven't added any products yet.",
+    notePlaceholder: "Any special instructions for your order?",
+    total: "Total",
+    sendOrder: "Place order",
+    staffAccess: "Staff",
+    staffLogin: "Staff login",
+    loginDescription: "Sign in using the authorized El Zapotal account.",
+    loginButton: "Sign in",
+    forgotPassword: "Recover password",
+    backToMenu: "Back to menu",
+    staffPanel: "Orders dashboard",
+    staffSubtitle: "El Zapotal order management.",
+    logout: "Log out",
+    allOrders: "All",
+    kitchen: "Kitchen",
+    bar: "Bar",
+    loadingOrders: "Loading orders...",
+    all: "All",
+    breakfast: "Breakfast",
+    hot: "Snacks",
+    lunch: "Lunch",
+    drinks: "Drinks",
+    beer: "Beer",
+    beerMix: "Beer mixes",
+    mezcal: "Mezcal",
+    add: "Add",
+    preparing: "Preparing",
+    pending: "Pending",
+    ready: "Ready",
+    delivered: "Delivered",
+    orderSent: "Order placed successfully!",
+    sendError: "Could not place the order.",
+    noProducts: "Add products before placing your order.",
+    loginError: "Could not sign in.",
+    noOrders: "No orders yet.",
+    order: "Order",
+    note: "Note",
+    kitchenStatus: "Kitchen status",
+    barStatus: "Bar status",
+    startPreparing: "Prepare",
+    markReady: "Mark ready",
+    deliver: "Deliver order",
+    orderDelivered: "Order delivered",
+    forgotSent: "Check your email to reset your password.",
+    resetError: "Could not send the email.",
+    loginLoading: "Signing in..."
   }
 };
 
-const products = [
-  {id:"chilaq0",es:"Chilaquiles verdes o rojos",en:"Green or red chilaquiles",descEs:"Totopos bañados en salsa verde o roja.",descEn:"Crispy tortilla chips covered in green or red salsa.",price:95,type:"comida",cat:"breakfast"},
-  {id:"chilaq1",es:"Chilaquiles verdes o rojos con carne",en:"Green or red chilaquiles with meat",descEs:"Totopos bañados en salsa verde o roja.",descEn:"Crispy tortilla chips covered in green or red salsa.",price:120,type:"comida",cat:"breakfast"},
-  {id:"entoma0",es:"Entomatadas",en:"Entomatadas",descEs:"Tortillas bañadas en salsa de jitomate.",descEn:"Tortillas covered in a red tomato sauce.",price:95,type:"comida",cat:"breakfast"},
-  {id:"entoma1",es:"Entomatadas con carne",en:"Entomatadas with meat",descEs:"Tortillas bañadas en salsa de jitomate.",descEn:"Tortillas covered in a red tomato sauce.",price:120,type:"comida",cat:"breakfast"},
-  {id:"enmilt0",es:"Enmiltomatadas",en:"Miltomate-salsa tortillas",descEs:"Tortillas bañadas en salsa de miltomate.",descEn:"Tortillas covered in tomatillo salsa.",price:95,type:"comida",cat:"breakfast"},
-  {id:"enmilt1",es:"Enmiltomatadas con carne",en:"Miltomate-salsa tortillas with meat",descEs:"Tortillas bañadas en salsa de miltomate.",descEn:"Tortillas covered in tomatillo salsa.",price:120,type:"comida",cat:"breakfast"},
-  {id:"enfrij0",es:"Enfrijoladas",en:"Enfrijoladas",descEs:"Tortillas bañadas en salsa de frijol.",descEn:"Tortillas covered in a savory bean sauce.",price:95,type:"comida",cat:"breakfast"},
-  {id:"enfrij1",es:"Enfrijoladas con carne",en:"Enfrijoladas with meat",descEs:"Tortillas bañadas en salsa de frijol.",descEn:"Tortillas covered in a savory bean sauce.",price:120,type:"comida",cat:"breakfast"},
-  {id:"huevos",es:"Huevos al gusto",en:"Eggs your way",descEs:"",descEn:"",price:100,type:"comida",cat:"breakfast"},
-  {id:"omelette",es:"Omelette oaxaqueño",en:"Oaxacan-style omelet",descEs:"Relleno de espinaca, quesillo oaxaqueño y chapulines.",descEn:"Filled with spinach, Oaxaca cheese and grasshoppers.",price:110,type:"comida",cat:"breakfast"},
-  {id:"pancita",es:"Pancita",en:"Mexican beef tripe soup",descEs:"Preparación tradicional.",descEn:"A traditional Mexican preparation.",price:110,type:"comida",cat:"breakfast"},
-  {id:"tacosenchb",es:"Tacos enchilados",en:"Enchilado tacos",descEs:"",descEn:"",price:115,type:"comida",cat:"breakfast"},
-  {id:"costilla",es:"Salsa de carne frita",en:"Fried pork ribs in salsa",descEs:"Costilla de puerco frita, preparada en salsa de jitomate o miltomate, según la preparación del día.",descEn:"Fried pork ribs served in red tomato or tomatillo salsa, depending on the day's preparation.",price:130,type:"comida",cat:"breakfast"},
-  {id:"atole",es:"Atole de panela",en:"Piloncillo atole",descEs:"Sujeto a disponibilidad.",descEn:"Subject to availability.",price:45,type:"bebida",cat:"hot"},
-  {id:"champ",es:"Champurrado",en:"Champurrado",descEs:"Sujeto a disponibilidad.",descEn:"Subject to availability.",price:45,type:"bebida",cat:"hot"},
-  {id:"chocmilk",es:"Chocolate de leche",en:"Mexican hot chocolate with milk",descEs:"",descEn:"",price:45,type:"bebida",cat:"hot"},
-  {id:"chocwater",es:"Chocolate de agua",en:"Mexican hot chocolate made with water",descEs:"",descEn:"",price:45,type:"bebida",cat:"hot"},
-  {id:"coffee",es:"Café",en:"Coffee",descEs:"",descEn:"",price:35,type:"bebida",cat:"hot"},
-  {id:"coffeeRefill",es:"Café refill",en:"Coffee refill",descEs:"",descEn:"",price:50,type:"bebida",cat:"hot"},
-  {id:"tea",es:"Té natural o de sobre",en:"Loose-leaf or bagged tea",descEs:"",descEn:"",price:35,type:"bebida",cat:"hot"},
-  {id:"bread10",es:"Pan (pieza de $10)",en:"Bread ($10 piece)",descEs:"Precio según la pieza.",descEn:"Price depends on the bread selection.",price:10,type:"comida",cat:"hot"},
-  {id:"bread15",es:"Pan (pieza de $15)",en:"Bread ($15 piece)",descEs:"Precio según la pieza.",descEn:"Price depends on the bread selection.",price:15,type:"comida",cat:"hot"},
-  {id:"soup",es:"Sopa caldosa",en:"Brothy soup",descEs:"",descEn:"",price:50,type:"comida",cat:"lunch"},
-  {id:"rice",es:"Arroz",en:"Mexican rice",descEs:"",descEn:"",price:50,type:"comida",cat:"lunch"},
-  {id:"tacosd",es:"Tacos dorados",en:"Crispy fried tacos",descEs:"",descEn:"",price:90,type:"comida",cat:"lunch"},
-  {id:"tacosenchl",es:"Tacos enchilados",en:"Enchilado tacos",descEs:"",descEn:"",price:115,type:"comida",cat:"lunch"},
-  {id:"tlayuda0",es:"Tlayuda grande sencilla",en:"Large plain Oaxacan tlayuda",descEs:"Tlayuda oaxaqueña de tamaño grande.",descEn:"A large traditional Oaxacan tlayuda.",price:120,type:"comida",cat:"lunch"},
-  {id:"tlayuda1",es:"Tlayuda grande con carne",en:"Large Oaxacan tlayuda with meat",descEs:"Tlayuda oaxaqueña de tamaño grande.",descEn:"A large traditional Oaxacan tlayuda topped with meat.",price:170,type:"comida",cat:"lunch"},
-  {id:"arrachera",es:"Arrachera con guarnición",en:"Skirt steak with sides",descEs:"",descEn:"",price:160,type:"comida",cat:"lunch"},
-  {id:"cecina",es:"Cecina con guarnición",en:"Cecina with sides",descEs:"",descEn:"",price:125,type:"comida",cat:"lunch"},
-  {id:"tasajo",es:"Tasajo con guarnición",en:"Tasajo with sides",descEs:"",descEn:"",price:125,type:"comida",cat:"lunch"},
-  {id:"chorizo",es:"Chorizo con guarnición",en:"Mexican chorizo with sides",descEs:"",descEn:"",price:125,type:"comida",cat:"lunch"},
-  {id:"milanesa",es:"Milanesa de pollo",en:"Breaded chicken cutlet",descEs:"",descEn:"",price:130,type:"comida",cat:"lunch"},
-  {id:"alambre1",es:"Alambre de 1 carne",en:"Alambre with one meat",descEs:"",descEn:"",price:130,type:"comida",cat:"lunch"},
-  {id:"alambre2",es:"Alambre combinado",en:"Mixed-meat alambre",descEs:"",descEn:"",price:150,type:"comida",cat:"lunch"},
-  {id:"manitas",es:"Manitas a la vinagreta",en:"Pork feet in vinaigrette",descEs:"Manitas de cerdo preparadas en vinagreta.",descEn:"Pork feet prepared in a tangy vinaigrette.",price:90,type:"comida",cat:"lunch"},
-  {id:"chilerell1",es:"Chile relleno con guarnición",en:"Stuffed chile with sides",descEs:"",descEn:"",price:90,type:"comida",cat:"lunch"},
-  {id:"chilerell0",es:"Chile relleno sin guarnición",en:"Stuffed chile without sides",descEs:"",descEn:"",price:45,type:"comida",cat:"lunch"},
-  {id:"aguaV",es:"Agua de sabor (vaso)",en:"Flavored agua fresca (glass)",descEs:"",descEn:"",price:20,type:"bebida",cat:"drinks"},
-  {id:"aguaJ",es:"Agua de sabor (jarra)",en:"Flavored agua fresca (pitcher)",descEs:"",descEn:"",price:90,type:"bebida",cat:"drinks"},
-  {id:"limonV",es:"Limonada natural (vaso)",en:"Fresh lemonade (glass)",descEs:"",descEn:"",price:45,type:"bebida",cat:"drinks"},
-  {id:"limonJ",es:"Limonada natural (jarra)",en:"Fresh lemonade (pitcher)",descEs:"",descEn:"",price:115,type:"bebida",cat:"drinks"},
-  {id:"limonMinV",es:"Limonada mineral (vaso)",en:"Sparkling lemonade (glass)",descEs:"",descEn:"",price:50,type:"bebida",cat:"drinks"},
-  {id:"limonMinJ",es:"Limonada mineral (jarra)",en:"Sparkling lemonade (pitcher)",descEs:"",descEn:"",price:125,type:"bebida",cat:"drinks"},
-  {id:"limonFlavorV",es:"Limonada mineral de sabor a elegir (vaso)",en:"Flavored sparkling lemonade (glass)",descEs:"",descEn:"",price:60,type:"bebida",cat:"drinks"},
-  {id:"limonFlavorJ",es:"Limonada mineral de sabor a elegir (jarra)",en:"Flavored sparkling lemonade (pitcher)",descEs:"",descEn:"",price:150,type:"bebida",cat:"drinks"},
-  {id:"mineral",es:"Agua mineral",en:"Sparkling mineral water",descEs:"",descEn:"",price:35,type:"bebida",cat:"drinks"},
-  {id:"coca",es:"Coca-Cola",en:"Coca-Cola",descEs:"",descEn:"",price:35,type:"bebida",cat:"drinks"},
-  {id:"fresca",es:"Fresca",en:"Fresca soda",descEs:"",descEn:"",price:35,type:"bebida",cat:"drinks"},
-  {id:"boing",es:"Boing",en:"Boing fruit drink",descEs:"",descEn:"",price:40,type:"bebida",cat:"drinks"},
-  {id:"mundet",es:"Mundet",en:"Mundet apple soda",descEs:"",descEn:"",price:40,type:"bebida",cat:"drinks"},
-  {id:"corona",es:"Corona",en:"Corona beer",descEs:"",descEn:"",price:35,type:"bebida",cat:"beer"},
-  {id:"victoria",es:"Victoria",en:"Victoria beer",descEs:"",descEn:"",price:35,type:"bebida",cat:"beer"},
-  {id:"modelo",es:"Modelo Especial",en:"Modelo Especial beer",descEs:"",descEn:"",price:50,type:"bebida",cat:"beer"},
-  {id:"negra",es:"Negra Modelo",en:"Negra Modelo beer",descEs:"",descEn:"",price:50,type:"bebida",cat:"beer"},
-  {id:"suero",es:"Base suero",en:"Suero-style beer mix",descEs:"",descEn:"",price:20,type:"bebida",cat:"beerMix"},
-  {id:"michelada",es:"Base michelada clásica",en:"Classic michelada mix",descEs:"",descEn:"",price:25,type:"bebida",cat:"beerMix"},
-  {id:"clamato",es:"Base michelada con clamato",en:"Michelada mix with Clamato",descEs:"",descEn:"",price:35,type:"bebida",cat:"beerMix"},
-  {id:"flavoredMic",es:"Base michelada de sabor",en:"Flavored michelada mix",descEs:"",descEn:"",price:35,type:"bebida",cat:"beerMix"},
-  {id:"espadin",es:"Espadín joven artesanal",en:"Artisanal young Espadín mezcal",descEs:"",descEn:"",price:70,type:"bebida",cat:"mezcal"},
-  {id:"worm",es:"Mezcal de gusano artesanal",en:"Artisanal mezcal with agave worm",descEs:"",descEn:"",price:90,type:"bebida",cat:"mezcal"},
-  {id:"sazon",es:"De Sazón artesanal",en:"Artisanal De Sazón mezcal",descEs:"",descEn:"",price:90,type:"bebida",cat:"mezcal"},
-  {id:"arroqueno",es:"Arroqueño artesanal",en:"Artisanal Arroqueño mezcal",descEs:"",descEn:"",price:90,type:"bebida",cat:"mezcal"},
-  {id:"tobala",es:"Tobalá artesanal",en:"Artisanal Tobalá mezcal",descEs:"",descEn:"",price:90,type:"bebida",cat:"mezcal"},
-  {id:"pericon",es:"Pericón artesanal",en:"Artisanal Pericón mezcal",descEs:"",descEn:"",price:90,type:"bebida",cat:"mezcal"},
-  {id:"cedron",es:"Cedrón artesanal",en:"Artisanal Cedrón mezcal",descEs:"",descEn:"",price:90,type:"bebida",cat:"mezcal"},
-  {id:"ancestral",es:"Mezcal ancestral",en:"Ancestral mezcal",descEs:"Destilado tradicionalmente en ollita de barro.",descEn:"Traditionally distilled in a clay pot still.",price:160,type:"bebida",cat:"mezcal"},
-  {id:"mezcalina",es:"Mezcalina",en:"Mezcal cocktail",descEs:"",descEn:"",price:100,type:"bebida",cat:"mezcal"},
-  {id:"cremas",es:"Curados y cremas",en:"Flavored mezcals and mezcal creams",descEs:"Sujeto a disponibilidad.",descEn:"Subject to availability.",price:80,type:"bebida",cat:"mezcal"}
+
+/* =========================================
+   4. CATÁLOGO DE PRODUCTOS
+========================================= */
+
+// Cada producto tiene:
+// id, nombre, descripción, precio, categoría y tipo.
+// tipo: comida o bebida.
+
+const productos = [
+
+  // DESAYUNOS
+  {
+    id: "desayuno1",
+    nombre: "Huevos al gusto",
+    nombreEn: "Eggs your way",
+    descripcion: "Acompañados de frijoles y tortillas.",
+    descripcionEn: "Served with beans and tortillas.",
+    precio: 95,
+    categoria: "breakfast",
+    tipo: "comida"
+  },
+  {
+    id: "desayuno2",
+    nombre: "Enchiladas",
+    nombreEn: "Enchiladas",
+    descripcion: "Enchiladas tradicionales con queso.",
+    descripcionEn: "Traditional enchiladas with cheese.",
+    precio: 110,
+    categoria: "breakfast",
+    tipo: "comida"
+  },
+  {
+    id: "desayuno3",
+    nombre: "Chilaquiles",
+    nombreEn: "Chilaquiles",
+    descripcion: "Totopos bañados en salsa roja o verde.",
+    descripcionEn: "Tortilla chips with red or green salsa.",
+    precio: 110,
+    categoria: "breakfast",
+    tipo: "comida"
+  },
+
+  // ANTOJITOS
+  {
+    id: "antojito1",
+    nombre: "Tacos dorados",
+    nombreEn: "Crispy tacos",
+    descripcion: "Acompañados de lechuga, crema y queso.",
+    descripcionEn: "Served with lettuce, cream and cheese.",
+    precio: 85,
+    categoria: "hot",
+    tipo: "comida"
+  },
+  {
+    id: "antojito2",
+    nombre: "Pozole rojo",
+    nombreEn: "Red pozole",
+    descripcion: "Tradicional pozole de la casa.",
+    descripcionEn: "Traditional homemade pozole.",
+    precio: 110,
+    categoria: "hot",
+    tipo: "comida"
+  },
+  {
+    id: "antojito3",
+    nombre: "Pancita",
+    nombreEn: "Beef tripe soup",
+    descripcion: "Preparación tradicional.",
+    descripcionEn: "Traditional homemade preparation.",
+    precio: 120,
+    categoria: "hot",
+    tipo: "comida"
+  },
+
+  // COMIDA
+  {
+    id: "comida1",
+    nombre: "Mole negro",
+    nombreEn: "Black mole",
+    descripcion: "Mole negro tradicional.",
+    descripcionEn: "Traditional Oaxacan black mole.",
+    precio: 160,
+    categoria: "lunch",
+    tipo: "comida"
+  },
+  {
+    id: "comida2",
+    nombre: "Cochinita pibil",
+    nombreEn: "Cochinita pibil",
+    descripcion: "Cerdo preparado al estilo tradicional.",
+    descripcionEn: "Traditional slow-cooked pork.",
+    precio: 145,
+    categoria: "lunch",
+    tipo: "comida"
+  },
+  {
+    id: "comida3",
+    nombre: "Costilla con verdolagas",
+    nombreEn: "Pork ribs with purslane",
+    descripcion: "Costilla preparada en salsa de la casa.",
+    descripcionEn: "Pork ribs in homemade sauce.",
+    precio: 155,
+    categoria: "lunch",
+    tipo: "comida"
+  },
+
+  // BEBIDAS
+  {
+    id: "bebida1",
+    nombre: "Agua de sabor",
+    nombreEn: "Fruit water",
+    descripcion: "Agua fresca del día.",
+    descripcionEn: "Fresh homemade fruit water.",
+    precio: 30,
+    categoria: "drinks",
+    tipo: "bebida"
+  },
+  {
+    id: "bebida2",
+    nombre: "Refresco",
+    nombreEn: "Soft drink",
+    descripcion: "Refresco embotellado.",
+    descripcionEn: "Bottled soft drink.",
+    precio: 35,
+    categoria: "drinks",
+    tipo: "bebida"
+  },
+  {
+    id: "bebida3",
+    nombre: "Agua mineral",
+    nombreEn: "Sparkling water",
+    descripcion: "Agua mineral.",
+    descripcionEn: "Sparkling mineral water.",
+    precio: 35,
+    categoria: "drinks",
+    tipo: "bebida"
+  },
+  {
+    id: "bebida4",
+    nombre: "Café",
+    nombreEn: "Coffee",
+    descripcion: "Café de la casa.",
+    descripcionEn: "House coffee.",
+    precio: 30,
+    categoria: "drinks",
+    tipo: "bebida"
+  },
+
+  // CERVEZAS
+  {
+    id: "cerveza1",
+    nombre: "Cerveza nacional",
+    nombreEn: "Domestic beer",
+    descripcion: "Cerveza individual.",
+    descripcionEn: "Individual beer.",
+    precio: 45,
+    categoria: "beer",
+    tipo: "bebida"
+  },
+
+  // MICHELADAS
+  {
+    id: "michelada1",
+    nombre: "Michelada",
+    nombreEn: "Michelada",
+    descripcion: "Preparada con limón y salsas.",
+    descripcionEn: "Prepared with lime and sauces.",
+    precio: 65,
+    categoria: "beerMix",
+    tipo: "bebida"
+  },
+
+  // MEZCAL
+  {
+    id: "mezcal1",
+    nombre: "Shot de mezcal",
+    nombreEn: "Mezcal shot",
+    descripcion: "Shot de mezcal de la casa.",
+    descripcionEn: "House mezcal shot.",
+    precio: 70,
+    categoria: "mezcal",
+    tipo: "bebida"
+  }
+
 ];
 
-const catOrder = ["breakfast", "hot", "lunch", "drinks", "beer", "beerMix", "mezcal"];
-let toastTimer = null;
 
-function showToast(msg) {
-  const el = document.getElementById("toast");
-  el.textContent = msg;
-  el.classList.remove("hidden");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
+/* =========================================
+   5. FUNCIONES GENERALES
+========================================= */
+
+function texto(key) {
+  return T[lang][key] || key;
 }
 
-function escapeHtml(s) {
-  return String(s ?? "").replace(/[&<>"']/g, c => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-  }[c]));
-}
-
-function nameOf(p) { return lang === "es" ? p.es : p.en; }
-function descOf(p) { return lang === "es" ? p.descEs : p.descEn; }
-function catName(cat) { return T[lang][cat] || cat; }
-function money(n) { return "$" + Number(n || 0).toFixed(2); }
-function estadoLabel(s) { return T[lang][s] || s || T[lang].pending; }
-
-function setView(nextView) {
-  vista = nextView;
-  ["menu", "todos", "cocina", "barra", "staffLogin"].forEach(id => {
-    document.getElementById(id).classList.toggle("hidden", id !== vista);
+function money(value) {
+  return Number(value || 0).toLocaleString("es-MX", {
+    style: "currency",
+    currency: "MXN"
   });
-  document.querySelectorAll("nav button[data-view]").forEach(b => {
-    b.classList.toggle("active", b.dataset.view === vista);
-  });
-  renderPedidos();
 }
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
+
+function showToast(message) {
+  const toast = document.getElementById("toast");
+
+  toast.textContent = message;
+  toast.classList.remove("hidden");
+
+  clearTimeout(window.toastTimer);
+
+  window.toastTimer = setTimeout(() => {
+    toast.classList.add("hidden");
+  }, 3000);
+}
+
+function nameOf(product) {
+  return lang === "en"
+    ? product.nombreEn
+    : product.nombre;
+}
+
+function descOf(product) {
+  return lang === "en"
+    ? product.descripcionEn
+    : product.descripcion;
+}
+</script>
+
+<script>
+
+/* =========================================
+   6. MOSTRAR MENÚ
+========================================= */
+
+let categoriaActual = "all";
 
 function renderMenu() {
-  const cont = document.getElementById("menuLista");
-  cont.innerHTML = "";
-  const t = T[lang];
-  cont.innerHTML += `<div class="availability">${escapeHtml(t.availabilityBreakfast)}<br>${escapeHtml(t.availabilityLunch)}</div>`;
+  const grid = document.getElementById("menuGrid");
 
-  catOrder.forEach(cat => {
-    const group = products.filter(p => p.cat === cat);
-    if (!group.length) return;
-    const h = document.createElement("h3");
-    h.className = "category";
-    h.textContent = catName(cat);
-    cont.appendChild(h);
+  const filtrados = categoriaActual === "all"
+    ? productos
+    : productos.filter(p => p.categoria === categoriaActual);
 
-    group.forEach(p => {
-      const div = document.createElement("div");
-      div.className = "menu-item";
-      const q = carrito[p.id]?.cantidad || 0;
-      const qtyControls = q
-        ? `<div class="qty"><button type="button" data-qty-id="${escapeHtml(p.id)}" data-delta="-1">−</button><span>${q}</span><button type="button" data-qty-id="${escapeHtml(p.id)}" data-delta="1">+</button></div>`
-        : "";
-      div.innerHTML = `<div><h3>${escapeHtml(nameOf(p))}</h3>${descOf(p) ? `<p>${escapeHtml(descOf(p))}</p>` : ""}<div class="price">${money(p.price)}</div>${qtyControls}</div><button type="button" class="add" aria-label="${escapeHtml(t.addItem)}" data-qty-id="${escapeHtml(p.id)}" data-delta="1">+</button>`;
-      cont.appendChild(div);
-    });
-  });
+  grid.innerHTML = filtrados.map(producto => `
+    <article class="product-card">
+
+      <div class="product-content">
+
+        <h3 class="product-name">
+          ${escapeHtml(nameOf(producto))}
+        </h3>
+
+        <p class="product-description">
+          ${escapeHtml(descOf(producto))}
+        </p>
+
+        <div class="product-bottom">
+
+          <span class="product-price">
+            ${money(producto.precio)}
+          </span>
+
+          <button
+            class="add-btn"
+            data-add="${escapeHtml(producto.id)}"
+          >
+            + ${texto("add")}
+          </button>
+
+        </div>
+
+      </div>
+
+    </article>
+  `).join("");
 }
 
-function changeQty(id, amount) {
-  const p = products.find(x => x.id === id);
-  if (!p) return;
-  if (!carrito[id]) carrito[id] = { producto: p, cantidad: 0 };
-  carrito[id].cantidad += amount;
-  if (carrito[id].cantidad <= 0) delete carrito[id];
-  renderMenu();
+
+/* =========================================
+   7. FILTROS DE CATEGORÍAS
+========================================= */
+
+document.querySelectorAll(".category-btn").forEach(button => {
+
+  button.addEventListener("click", () => {
+
+    document.querySelectorAll(".category-btn").forEach(btn => {
+      btn.classList.remove("active");
+    });
+
+    button.classList.add("active");
+
+    categoriaActual = button.dataset.category;
+
+    renderMenu();
+
+  });
+
+});
+
+
+/* =========================================
+   8. AGREGAR Y MODIFICAR PRODUCTOS
+========================================= */
+
+function changeQty(id, cantidad) {
+
+  const producto = productos.find(p => p.id === id);
+
+  if (!producto) return;
+
+  const existente = carrito.find(p => p.id === id);
+
+  if (existente) {
+
+    existente.cantidad += cantidad;
+
+    if (existente.cantidad <= 0) {
+      carrito = carrito.filter(p => p.id !== id);
+    }
+
+  } else if (cantidad > 0) {
+
+    carrito.push({
+      id: producto.id,
+      nombre: producto.nombre,
+      nombreEn: producto.nombreEn,
+      precio: producto.precio,
+      tipo: producto.tipo,
+      cantidad: 1
+    });
+
+  }
+
   renderCarrito();
 }
+
+
+/* =========================================
+   9. EVENTOS DEL MENÚ
+========================================= */
+
+document.getElementById("menuGrid").addEventListener("click", event => {
+
+  const button = event.target.closest("[data-add]");
+
+  if (!button) return;
+
+  changeQty(button.dataset.add, 1);
+
+  showToast(
+    lang === "es"
+      ? "Producto agregado"
+      : "Product added"
+  );
+
+});
+
+
+/* =========================================
+   10. MOSTRAR CARRITO
+========================================= */
 
 function renderCarrito() {
-  const cont = document.getElementById("carrito");
-  const items = Object.values(carrito);
-  const t = T[lang];
-  if (!items.length) {
-    cont.innerHTML = `<p>${escapeHtml(t.empty)}</p>`;
-    return;
-  }
-  cont.innerHTML = items.map(x => `
-    <div class="cartline">
-      <strong>${escapeHtml(nameOf(x.producto))}</strong>
-      <div>${x.cantidad} × ${money(x.producto.price)} = <strong>${money(x.cantidad * x.producto.price)}</strong></div>
-      <div class="qty">
-        <button type="button" data-qty-id="${escapeHtml(x.producto.id)}" data-delta="-1">−</button>
-        <span>${x.cantidad}</span>
-        <button type="button" data-qty-id="${escapeHtml(x.producto.id)}" data-delta="1">+</button>
+
+  const container = document.getElementById("cartItems");
+  const totalElement = document.getElementById("cartTotal");
+
+  if (!carrito.length) {
+
+    container.innerHTML = `
+      <div class="cart-empty">
+        ${texto("emptyCart")}
       </div>
-    </div>`).join("");
-  const total = items.reduce((s, x) => s + x.cantidad * x.producto.price, 0);
-  cont.innerHTML += `<h3>${escapeHtml(t.total)}: ${money(total)}</h3>`;
-}
+    `;
 
-document.getElementById("menu").addEventListener("click", e => {
-  const btn = e.target.closest("button[data-qty-id]");
-  if (!btn) return;
-  changeQty(btn.dataset.qtyId, Number(btn.dataset.delta));
-});
+    totalElement.textContent = money(0);
 
-const enviarBtn = document.getElementById("enviar");
-enviarBtn.onclick = async () => {
-  const items = Object.values(carrito);
-  const t = T[lang];
-  if (!items.length) {
-    showToast(t.add);
     return;
   }
-  enviarBtn.disabled = true;
-  enviarBtn.textContent = t.sending;
-  const pedido = {
-    mesa: String(mesa).slice(0, 40),
-    items: items.map(x => ({
-      id: x.producto.id,
-      nombre: x.producto.es,
-      nombreEn: x.producto.en,
-      cantidad: x.cantidad,
-      precio: x.producto.price,
-      tipo: x.producto.type
-    })),
-    nota: document.getElementById("nota").value.trim().slice(0, 400),
-    estado: "pendiente",
-    creado: firebase.firestore.FieldValue.serverTimestamp()
-  };
-  try {
-    await db.collection("ordenes").add(pedido);
-    carrito = {};
-    document.getElementById("nota").value = "";
-    renderMenu();
-    renderCarrito();
-    showToast(t.sent);
-  } catch (e) {
-    console.error(e);
-    showToast(t.sendError);
-  } finally {
-    enviarBtn.disabled = false;
-    enviarBtn.textContent = T[lang].send;
-  }
-};
 
-async function cambiarEstado(id, estado) {
-  try {
-    await db.collection("ordenes").doc(id).update({ estado });
-  } catch (e) {
-    console.error(e);
-    showToast(T[lang].statusError);
-  }
+  container.innerHTML = carrito.map(item => {
+
+    const nombre = lang === "en"
+      ? item.nombreEn
+      : item.nombre;
+
+    return `
+      <div class="cart-item">
+
+        <div class="cart-item-info">
+
+          <div class="cart-item-name">
+            ${escapeHtml(nombre)}
+          </div>
+
+          <div class="cart-item-price">
+            ${money(item.precio * item.cantidad)}
+          </div>
+
+        </div>
+
+        <div class="quantity-control">
+
+          <button
+            data-minus="${escapeHtml(item.id)}"
+            aria-label="Restar"
+          >−</button>
+
+          <span>${item.cantidad}</span>
+
+          <button
+            data-plus="${escapeHtml(item.id)}"
+            aria-label="Agregar"
+          >+</button>
+
+        </div>
+
+      </div>
+    `;
+
+  }).join("");
+
+  const total = carrito.reduce(
+    (sum, item) => sum + item.precio * item.cantidad,
+    0
+  );
+
+  totalElement.textContent = money(total);
+
 }
 
-function crearPedido(p, items) {
-  const t = T[lang];
-  const div = document.createElement("div");
-  div.className = "order";
-  const lista = items.map(x =>
-    `<li><strong>${Number(x.cantidad) || 0} × ${escapeHtml(lang === "en" && x.nombreEn ? x.nombreEn : x.nombre)}</strong> <span class="small">(${money(x.precio)})</span></li>`
-  ).join("");
-  const note = p.nota ? `<p><strong>${escapeHtml(t.noteLabel)}:</strong> ${escapeHtml(p.nota)}</p>` : "";
-  div.innerHTML = `
-    <h3>${escapeHtml(t.table)} ${escapeHtml(p.mesa)}</h3>
-    <span class="status">${escapeHtml(estadoLabel(p.estado))}</span>
-    <ul>${lista}</ul>
-    ${note}
-    <button type="button" class="secondary" data-order-id="${escapeHtml(p.id)}" data-status="preparando">${escapeHtml(t.preparing)}</button>
-    <button type="button" class="secondary" data-order-id="${escapeHtml(p.id)}" data-status="listo">${escapeHtml(t.ready)}</button>
-    <button type="button" class="secondary" data-order-id="${escapeHtml(p.id)}" data-status="entregado">${escapeHtml(t.delivered)}</button>`;
-  return div;
-}
 
-["pedidosTodos", "pedidosCocina", "pedidosBarra"].forEach(containerId => {
-  document.getElementById(containerId).addEventListener("click", e => {
-    const btn = e.target.closest("button[data-order-id][data-status]");
-    if (!btn) return;
-    cambiarEstado(btn.dataset.orderId, btn.dataset.status);
-  });
+/* =========================================
+   11. EVENTOS DEL CARRITO
+========================================= */
+
+document.getElementById("cartItems").addEventListener("click", event => {
+
+  const minus = event.target.closest("[data-minus]");
+  const plus = event.target.closest("[data-plus]");
+
+  if (minus) {
+    changeQty(minus.dataset.minus, -1);
+  }
+
+  if (plus) {
+    changeQty(plus.dataset.plus, 1);
+  }
+
 });
+
+
+/* =========================================
+   12. ENVIAR PEDIDO A FIREBASE
+========================================= */
+
+document.getElementById("sendOrderBtn").addEventListener("click", async () => {
+
+  if (!carrito.length) {
+    showToast(texto("noProducts"));
+    return;
+  }
+
+  const button = document.getElementById("sendOrderBtn");
+
+  button.disabled = true;
+
+  const originalText = button.textContent;
+
+  button.textContent = lang === "es"
+    ? "Enviando..."
+    : "Sending...";
+
+  try {
+
+    const items = carrito.map(item => ({
+      id: item.id,
+      nombre: item.nombre,
+      nombreEn: item.nombreEn,
+      precio: item.precio,
+      cantidad: item.cantidad,
+      tipo: item.tipo
+    }));
+
+    const total = items.reduce(
+      (sum, item) => sum + item.precio * item.cantidad,
+      0
+    );
+
+    const tieneComida = items.some(item => item.tipo === "comida");
+    const tieneBebida = items.some(item => item.tipo === "bebida");
+
+    const nuevoPedido = {
+      mesa: String(mesa),
+
+      items: items,
+
+      nota: document.getElementById("orderNote").value.trim(),
+
+      total: total,
+
+      estado: "pendiente",
+
+      estadoCocina: tieneComida ? "pendiente" : null,
+
+      estadoBarra: tieneBebida ? "pendiente" : null,
+
+      creado: firebase.firestore.FieldValue.serverTimestamp(),
+
+      fecha: new Date().toISOString(),
+
+      entregado: false
+    };
+
+    await ordenesRef.add(nuevoPedido);
+
+    carrito = [];
+
+    document.getElementById("orderNote").value = "";
+
+    renderCarrito();
+
+    showToast(texto("orderSent"));
+
+  } catch (error) {
+
+    console.error("Error al enviar pedido:", error);
+
+    showToast(texto("sendError"));
+
+  } finally {
+
+    button.disabled = false;
+    button.textContent = originalText;
+
+  }
+
+});
+
+
+/* =========================================
+   13. DETERMINAR ÁREAS DEL PEDIDO
+========================================= */
+
+function areasDelPedido(pedido) {
+
+  const items = pedido.items || [];
+
+  return {
+    cocina: items.some(item => item.tipo === "comida"),
+    barra: items.some(item => item.tipo === "bebida")
+  };
+
+}
+
+function obtenerEstadoArea(pedido, area) {
+
+  const campo = area === "kitchen"
+    ? "estadoCocina"
+    : "estadoBarra";
+
+  // Compatibilidad con pedidos antiguos.
+  return pedido[campo] || "pendiente";
+
+}
+
+function todasLasAreasListas(pedido) {
+
+  const areas = areasDelPedido(pedido);
+
+  if (areas.cocina &&
+      obtenerEstadoArea(pedido, "kitchen") !== "listo") {
+    return false;
+  }
+
+  if (areas.barra &&
+      obtenerEstadoArea(pedido, "bar") !== "listo") {
+    return false;
+  }
+
+  return areas.cocina || areas.barra;
+
+}
+
+
+/* =========================================
+   14. CAMBIAR ESTADO DE COCINA O BARRA
+========================================= */
+
+async function cambiarEstadoArea(id, area, nuevoEstado) {
+
+  const campo = area === "kitchen"
+    ? "estadoCocina"
+    : "estadoBarra";
+
+  try {
+
+    await ordenesRef.doc(id).update({
+      [campo]: nuevoEstado
+    });
+
+    showToast(
+      lang === "es"
+        ? "Estado actualizado"
+        : "Status updated"
+    );
+
+  } catch (error) {
+
+    console.error("Error actualizando estado:", error);
+
+    showToast(
+      lang === "es"
+        ? "No se pudo actualizar el estado"
+        : "Could not update status"
+    );
+
+  }
+
+}
+
+
+/* =========================================
+   15. ENTREGAR PEDIDO COMPLETO
+========================================= */
+
+async function entregarPedido(id, pedido) {
+
+  if (!todasLasAreasListas(pedido)) {
+
+    showToast(
+      lang === "es"
+        ? "Cocina y barra deben marcar listo antes de entregar."
+        : "Kitchen and bar must mark ready before delivery."
+    );
+
+    return;
+  }
+
+  try {
+
+    await ordenesRef.doc(id).update({
+      estado: "entregado",
+      entregado: true,
+      fechaEntrega: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    showToast(texto("orderDelivered"));
+
+  } catch (error) {
+
+    console.error("Error entregando pedido:", error);
+
+    showToast(
+      lang === "es"
+        ? "No se pudo entregar el pedido."
+        : "Could not deliver the order."
+    );
+
+  }
+
+}
+
+
+/* =========================================
+   16. ETIQUETAS DE ESTADO
+========================================= */
+
+function estadoLabel(estado) {
+
+  const estados = {
+    pendiente: "pending",
+    preparando: "preparing",
+    listo: "ready",
+    entregado: "delivered"
+  };
+
+  return texto(estados[estado] || "pending");
+
+}
+
+
+/* =========================================
+   17. CREAR TARJETA DE PEDIDO
+========================================= */
+
+function crearPedido(pedido, id, area = "all") {
+
+  const items = pedido.items || [];
+
+  const areas = areasDelPedido(pedido);
+
+  const estadoGeneral = pedido.estado || "pendiente";
+
+  const hora = pedido.creado &&
+    typeof pedido.creado.toDate === "function"
+      ? pedido.creado.toDate().toLocaleTimeString("es-MX", {
+          hour: "2-digit",
+          minute: "2-digit"
+        })
+      : "—";
+
+  let itemsVisibles = items;
+
+  if (area === "kitchen") {
+    itemsVisibles = items.filter(item => item.tipo === "comida");
+  }
+
+  if (area === "bar") {
+    itemsVisibles = items.filter(item => item.tipo === "bebida");
+  }
+
+  const estadoCocina = obtenerEstadoArea(pedido, "kitchen");
+  const estadoBarra = obtenerEstadoArea(pedido, "bar");
+
+  const botonArea = (areaNombre, areaKey, estado) => {
+
+    if (estado === "listo") {
+      return `
+        <span class="order-status ready">
+          ${texto(areaNombre)}: ${estadoLabel(estado)}
+        </span>
+      `;
+    }
+
+    return `
+      <div style="margin-top:12px">
+
+        <strong style="font-size:12px">
+          ${texto(areaNombre)}
+        </strong>
+
+        <span class="order-status">
+          ${estadoLabel(estado)}
+        </span>
+
+        <div class="order-actions">
+
+          <button
+            class="action-btn"
+            data-order-id="${id}"
+            data-area="${areaKey}"
+            data-status="preparando"
+          >
+            ${texto("startPreparing")}
+          </button>
+
+          <button
+            class="action-btn secondary"
+            data-order-id="${id}"
+            data-area="${areaKey}"
+            data-status="listo"
+          >
+            ${texto("markReady")}
+          </button>
+
+        </div>
+
+      </div>
+    `;
+  };
+
+  let controles = "";
+
+  if (area === "kitchen" && areas.cocina) {
+
+    controles = botonArea(
+      "kitchenStatus",
+      "kitchen",
+      estadoCocina
+    );
+
+  } else if (area === "bar" && areas.barra) {
+
+    controles = botonArea(
+      "barStatus",
+      "bar",
+      estadoBarra
+    );
+
+  } else if (area === "all") {
+
+    if (areas.cocina) {
+      controles += `
+        <div>
+          <strong style="font-size:12px">
+            ${texto("kitchenStatus")}:
+          </strong>
+          <span class="order-status ${estadoCocina === "listo" ? "ready" : ""}">
+            ${estadoLabel(estadoCocina)}
+          </span>
+        </div>
+      `;
+    }
+
+    if (areas.barra) {
+      controles += `
+        <div style="margin-top:8px">
+          <strong style="font-size:12px">
+            ${texto("barStatus")}:
+          </strong>
+          <span class="order-status ${estadoBarra === "listo" ? "ready" : ""}">
+            ${estadoLabel(estadoBarra)}
+          </span>
+        </div>
+      `;
+    }
+
+  }
+
+  const puedeEntregar = area === "all" &&
+    estadoGeneral !== "entregado" &&
+    todasLasAreasListas(pedido);
+
+  return `
+    <article class="order-card ${
+      estadoGeneral === "entregado"
+        ? "delivered"
+        : todasLasAreasListas(pedido)
+          ? "ready"
+          : ""
+    }">
+
+      <div class="order-header">
+
+        <div>
+
+          <div class="order-table">
+            ${texto("table")} ${escapeHtml(pedido.mesa || "General")}
+          </div>
+
+          <div class="order-time">
+            ${texto("order")} · ${hora}
+          </div>
+
+        </div>
+
+        <strong>${money(pedido.total)}</strong>
+
+      </div>
+
+      <ul class="order-items">
+
+        ${itemsVisibles.map(item => `
+          <li>
+            <span>
+              <strong>${item.cantidad}×</strong>
+              ${escapeHtml(
+                lang === "en"
+                  ? item.nombreEn || item.nombre
+                  : item.nombre
+              )}
+            </span>
+
+            <strong>
+              ${money(item.precio * item.cantidad)}
+            </strong>
+          </li>
+        `).join("")}
+
+      </ul>
+
+      ${
+        pedido.nota
+          ? `
+            <div class="order-note">
+              <strong>${texto("note")}:</strong>
+              ${escapeHtml(pedido.nota)}
+            </div>
+          `
+          : ""
+      }
+
+      ${
+        estadoGeneral === "entregado"
+          ? `
+            <span class="order-status delivered">
+              ${texto("delivered")}
+            </span>
+          `
+          : controles
+      }
+
+      ${
+        puedeEntregar
+          ? `
+            <div class="order-actions">
+              <button
+                class="action-btn deliver"
+                data-deliver-id="${id}"
+              >
+                ${texto("deliver")}
+              </button>
+            </div>
+          `
+          : ""
+      }
+
+    </article>
+  `;
+
+}
+
+
+/* =========================================
+   18. MOSTRAR PEDIDOS
+========================================= */
 
 function renderPedidos() {
-  const todos = document.getElementById("pedidosTodos");
-  const cocina = document.getElementById("pedidosCocina");
-  const barra = document.getElementById("pedidosBarra");
-  todos.innerHTML = cocina.innerHTML = barra.innerHTML = "";
 
-  pedidos.forEach(p => {
-    const safeItems = Array.isArray(p.items) ? p.items : [];
-    const alimentos = safeItems.filter(x => x.tipo === "comida");
-    const bebidas = safeItems.filter(x => x.tipo === "bebida");
-    if (vista === "todos") todos.appendChild(crearPedido(p, safeItems));
-    if (vista === "cocina" && alimentos.length) cocina.appendChild(crearPedido(p, alimentos));
-    if (vista === "barra" && bebidas.length) barra.appendChild(crearPedido(p, bebidas));
+  const container = document.getElementById("ordersList");
+
+  let filtrados = pedidos.filter(p => {
+
+    if (vista === "kitchen") {
+      return areasDelPedido(p).cocina;
+    }
+
+    if (vista === "bar") {
+      return areasDelPedido(p).barra;
+    }
+
+    return true;
+
   });
 
-  const target = vista === "todos" ? todos : vista === "cocina" ? cocina : barra;
-  if (target && !target.children.length) {
-    target.innerHTML = `<div class="panel">${escapeHtml(T[lang].noOrders)}</div>`;
+  // Los pedidos más recientes primero.
+  filtrados.sort((a, b) => {
+
+    const fechaA = a.creado?.toMillis
+      ? a.creado.toMillis()
+      : 0;
+
+    const fechaB = b.creado?.toMillis
+      ? b.creado.toMillis()
+      : 0;
+
+    return fechaB - fechaA;
+
+  });
+
+  if (!filtrados.length) {
+
+    container.innerHTML = `
+      <div class="cart-empty">
+        ${texto("noOrders")}
+      </div>
+    `;
+
+    return;
   }
+
+  container.innerHTML = filtrados.map(p => {
+
+    const area = vista === "all"
+      ? "all"
+      : vista;
+
+    return crearPedido(p, p.id, area);
+
+  }).join("");
+
 }
+
+
+/* =========================================
+   19. EVENTOS DE LOS PEDIDOS
+========================================= */
+
+document.getElementById("ordersList").addEventListener("click", async event => {
+
+  const statusButton = event.target.closest("[data-order-id]");
+
+  const deliverButton = event.target.closest("[data-deliver-id]");
+
+  if (statusButton) {
+
+    const id = statusButton.dataset.orderId;
+    const area = statusButton.dataset.area;
+    const status = statusButton.dataset.status;
+
+    await cambiarEstadoArea(id, area, status);
+
+    return;
+  }
+
+  if (deliverButton) {
+
+    const id = deliverButton.dataset.deliverId;
+
+    const pedido = pedidos.find(p => p.id === id);
+
+    if (pedido) {
+      await entregarPedido(id, pedido);
+    }
+
+  }
+
+});
+
+
+/* =========================================
+   20. CAMBIAR PESTAÑA DEL PERSONAL
+========================================= */
+
+document.querySelectorAll(".staff-tab").forEach(button => {
+
+  button.addEventListener("click", () => {
+
+    document.querySelectorAll(".staff-tab").forEach(btn => {
+      btn.classList.remove("active");
+    });
+
+    button.classList.add("active");
+
+    vista = button.dataset.view;
+
+    renderPedidos();
+
+  });
+
+});
+
+
+/* =========================================
+   21. CAMBIAR IDIOMA
+========================================= */
 
 function applyLanguage() {
-  const t = T[lang];
+
   document.documentElement.lang = lang;
-  document.getElementById("langToggle").textContent = lang === "es" ? "🇺🇸 English" : "🇲🇽 Español";
-  document.getElementById("tagline").textContent = t.tagline;
-  document.getElementById("navMenu").textContent = t.menu;
-  document.getElementById("navTodos").textContent = t.orders;
-  document.getElementById("navKitchen").textContent = t.kitchen;
-  document.getElementById("navBar").textContent = t.bar;
-  document.getElementById("mesaTitulo").textContent = `${t.menu} · ${t.table} ${mesa}`;
-  document.getElementById("menuIntro").textContent = t.intro;
-  document.getElementById("cartTitle").textContent = t.cart;
-  document.getElementById("nota").placeholder = t.note;
-  if (!enviarBtn.disabled) enviarBtn.textContent = t.send;
-  document.getElementById("allTitle").textContent = t.all;
-  document.getElementById("kitchenTitle").textContent = t.kitchenOrders;
-  document.getElementById("barTitle").textContent = t.barOrders;
-  document.getElementById("footer").textContent = t.footer;
-  document.getElementById("loginTitle").textContent = t.login;
-  document.getElementById("staffLoginBtn").textContent = t.loginBtn;
-  document.getElementById("forgotPasswordBtn").textContent = t.forgotBtn;
-  document.getElementById("navStaff").textContent = staffUser ? t.logout : t.login;
+
+  document.querySelectorAll("[data-i18n]").forEach(element => {
+
+    const key = element.dataset.i18n;
+
+    if (T[lang][key]) {
+      element.textContent = T[lang][key];
+    }
+
+  });
+
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(element => {
+
+    const key = element.dataset.i18nPlaceholder;
+
+    if (T[lang][key]) {
+      element.placeholder = T[lang][key];
+    }
+
+  });
+
+  document.getElementById("langBtn").textContent =
+    lang === "es" ? "EN" : "ES";
+
+  document.querySelectorAll(".category-btn").forEach(button => {
+
+    const key = button.dataset.category;
+
+    button.textContent = texto(key);
+
+  });
+
   renderMenu();
   renderCarrito();
-  renderPedidos();
+
+  if (staffUser) {
+    renderPedidos();
+  }
+
 }
 
-document.getElementById("langToggle").onclick = () => {
-  lang = lang === "es" ? "en" : "es";
-  localStorage.setItem("zapotal-lang", lang);
-  applyLanguage();
-};
+document.getElementById("langBtn").addEventListener("click", () => {
 
-document.querySelectorAll("nav button[data-view]").forEach(btn => {
-  btn.onclick = () => {
-    const targetView = btn.dataset.view;
-    if (targetView !== "menu" && !staffUser) {
-      pendingStaffView = targetView;
-      setView("staffLogin");
-      return;
-    }
-    setView(targetView);
-  };
+  lang = lang === "es" ? "en" : "es";
+
+  applyLanguage();
+
 });
 
-document.getElementById("navStaff").onclick = () => {
-  if (staffUser) {
-    auth.signOut();
-    return;
-  }
-  pendingStaffView = "todos";
-  setView("staffLogin");
-};
+</script>
 
-document.getElementById("staffLoginBtn").onclick = async () => {
+<script>
+
+/* =========================================
+   22. CAMBIAR ENTRE PANTALLAS
+========================================= */
+
+function mostrarPantalla(pantalla) {
+
+  document.getElementById("customerPage").classList.add("hidden");
+  document.getElementById("loginPage").classList.add("hidden");
+  document.getElementById("staffPage").classList.add("hidden");
+
+  if (pantalla === "customer") {
+    document.getElementById("customerPage").classList.remove("hidden");
+  }
+
+  if (pantalla === "login") {
+    document.getElementById("loginPage").classList.remove("hidden");
+  }
+
+  if (pantalla === "staff") {
+    document.getElementById("staffPage").classList.remove("hidden");
+  }
+
+}
+
+
+/* =========================================
+   23. ABRIR ACCESO DEL PERSONAL
+========================================= */
+
+document.getElementById("staffAccessBtn").addEventListener("click", () => {
+
+  if (staffUser) {
+    mostrarPantalla("staff");
+  } else {
+    mostrarPantalla("login");
+  }
+
+});
+
+
+/* =========================================
+   24. VOLVER AL MENÚ
+========================================= */
+
+document.getElementById("backToMenuBtn").addEventListener("click", () => {
+
+  mostrarPantalla("customer");
+
+});
+
+
+/* =========================================
+   25. INICIAR SESIÓN
+========================================= */
+
+document.getElementById("loginForm").addEventListener("submit", async event => {
+
+  event.preventDefault();
+
   const email = document.getElementById("staffEmail").value.trim();
   const password = document.getElementById("staffPassword").value;
-  const errorEl = document.getElementById("loginError");
 
-  errorEl.textContent = "";
+  const errorElement = document.getElementById("loginError");
+  const button = document.getElementById("loginBtn");
 
-  try {
-    await auth.signInWithEmailAndPassword(email, password);
-  } catch (e) {
-    console.error("ERROR LOGIN FIREBASE:", e.code, e.message);
-    errorEl.textContent = "Error: " + e.code;
-  }
-};
-document.getElementById("forgotPasswordBtn").onclick = async () => {
-  const email = document.getElementById("staffEmail").value.trim();
-  const t = T[lang];
-  if (!email) {
-    showToast(t.enterEmail);
+  errorElement.textContent = "";
+
+  if (!email || !password) {
+
+    errorElement.textContent = lang === "es"
+      ? "Ingresa tu correo y contraseña."
+      : "Enter your email and password.";
+
     return;
   }
+
+  button.disabled = true;
+  button.textContent = texto("loginLoading");
+
   try {
-    auth.languageCode = lang;
-    await auth.sendPasswordResetEmail(email);
-    showToast(t.resetSent);
-  } catch (e) {
-    console.error(e);
-    showToast(t.resetError);
-  }
-};
 
-let orderListener = null;
-auth.onAuthStateChanged(user => {
-  staffUser = user;
-  document.getElementById("navStaff").textContent = user ? T[lang].logout : T[lang].login;
-  document.getElementById("navStaff").classList.remove("hidden");
+    await auth.signInWithEmailAndPassword(email, password);
 
-  if (user) {
-    if (!orderListener) {
-      orderListener = db.collection("ordenes")
-        .orderBy("creado", "desc")
-        .onSnapshot(
-          snapshot => {
-            pedidos = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-            renderPedidos();
-          },
-          error => console.error("Firestore listener error", error)
-        );
-    }
-    if (vista === "staffLogin") {
-      setView(pendingStaffView || "todos");
-    }
-  } else {
-    if (orderListener) {
-      orderListener();
-      orderListener = null;
-    }
-    pedidos = [];
-    if (staffViews.includes(vista)) {
-      setView("menu");
-    } else {
-      renderPedidos();
-    }
+  } catch (error) {
+
+    console.error("Error de acceso:", error);
+
+    const mensajes = {
+      "auth/invalid-email": "El correo no es válido.",
+      "auth/invalid-credential": "Correo o contraseña incorrectos.",
+      "auth/user-disabled": "Esta cuenta está deshabilitada.",
+      "auth/too-many-requests": "Demasiados intentos. Intenta más tarde.",
+      "auth/network-request-failed": "Error de conexión."
+    };
+
+    errorElement.textContent = lang === "es"
+      ? (mensajes[error.code] || "No se pudo iniciar sesión.")
+      : "Could not sign in. Check your credentials and connection.";
+
+  } finally {
+
+    button.disabled = false;
+    button.textContent = texto("loginButton");
+
   }
+
 });
 
+
+/* =========================================
+   26. RECUPERAR CONTRASEÑA
+========================================= */
+
+document.getElementById("forgotPasswordBtn").addEventListener("click", async () => {
+
+  const email = document.getElementById("staffEmail").value.trim();
+
+  const errorElement = document.getElementById("loginError");
+
+  errorElement.textContent = "";
+
+  if (!email) {
+
+    errorElement.textContent = lang === "es"
+      ? "Primero escribe tu correo electrónico."
+      : "Enter your email address first.";
+
+    return;
+  }
+
+  try {
+
+    await auth.sendPasswordResetEmail(email);
+
+    showToast(texto("forgotSent"));
+
+  } catch (error) {
+
+    console.error(error);
+
+    showToast(texto("resetError"));
+
+  }
+
+});
+
+
+/* =========================================
+   27. CERRAR SESIÓN
+========================================= */
+
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+
+  try {
+
+    await auth.signOut();
+
+    showToast(
+      lang === "es"
+        ? "Sesión cerrada"
+        : "Signed out"
+    );
+
+  } catch (error) {
+
+    console.error(error);
+
+    showToast(
+      lang === "es"
+        ? "No se pudo cerrar la sesión."
+        : "Could not sign out."
+    );
+
+  }
+
+});
+
+
+/* =========================================
+   28. ESCUCHAR AUTENTICACIÓN FIREBASE
+========================================= */
+
+auth.onAuthStateChanged(user => {
+
+  staffUser = user;
+
+  if (unsubscribePedidos) {
+    unsubscribePedidos();
+    unsubscribePedidos = null;
+  }
+
+  if (user) {
+
+    // El personal entra al panel.
+    mostrarPantalla("staff");
+
+    // Escuchar pedidos en tiempo real.
+    unsubscribePedidos = ordenesRef
+      .orderBy("creado", "desc")
+      .onSnapshot(snapshot => {
+
+        pedidos = snapshot.docs.map(doc => ({
+          id: doc.id,
+          ...doc.data()
+        }));
+
+        renderPedidos();
+
+      }, error => {
+
+        console.error("Error al escuchar pedidos:", error);
+
+        showToast(
+          lang === "es"
+            ? "No se pudieron cargar los pedidos."
+            : "Could not load orders."
+        );
+
+      });
+
+  } else {
+
+    pedidos = [];
+
+    mostrarPantalla("customer");
+
+  }
+
+});
+
+
+/* =========================================
+   29. INICIAR APLICACIÓN
+========================================= */
+
+renderMenu();
+renderCarrito();
 applyLanguage();
+
+mostrarPantalla("customer");
+
 </script>
+
 </body>
 </html>
