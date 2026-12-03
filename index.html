@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -823,6 +824,10 @@ button:disabled {
         Comida
       </button>
 
+      <button class="category-btn" data-category="daily">
+        Menú del día
+      </button>
+
       <button class="category-btn" data-category="drinks">
         Bebidas
       </button>
@@ -980,6 +985,17 @@ button:disabled {
       </button>
     </div>
 
+    <section class="daily-menu-editor" style="margin:20px 0;padding:18px;border:1px solid var(--border);border-radius:12px;background:#fbfbf8;">
+      <h3 style="margin:0 0 8px;color:var(--green);">Menú del día</h3>
+      <p style="margin:0 0 12px;font-size:13px;color:var(--muted);">Edita los platillos que quieres mostrar a los comensales. Escribe un platillo por línea con este formato: <strong>Nombre | Descripción | Precio</strong>. Ejemplo: Mole negro | Incluye arroz y tortillas | 130</p>
+      <textarea id="dailyMenuInput" class="cart-note" rows="6" placeholder="Mole negro | Incluye arroz y tortillas | 130&#10;Pollo en salsa verde | Incluye arroz | 120"></textarea>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;">
+        <button type="button" class="primary-btn" id="saveDailyMenuBtn" style="width:auto;padding:12px 18px;">Guardar menú del día</button>
+        <button type="button" class="header-btn" id="clearDailyMenuBtn" style="color:var(--green);border-color:var(--border);">Vaciar menú</button>
+      </div>
+      <p id="dailyMenuStatus" style="margin:10px 0 0;font-size:13px;"></p>
+    </section>
+
     <nav class="staff-tabs">
 
       <button class="staff-tab active" data-view="all" data-i18n="allOrders">
@@ -1066,6 +1082,9 @@ let mesa = new URLSearchParams(window.location.search).get("mesa") || "General";
 
 let carrito = [];
 let pedidos = [];
+let productosMenuDia = [];
+let unsubscribeMenuDia = null;
+const menuDiaRef = db.collection("configuracion").doc("menuDelDia");
 
 let vista = "all";
 let staffUser = null;
@@ -1086,6 +1105,7 @@ const T = {
     table: "Mesa",
     menuTitle: "Nuestro menú",
     menuSubtitle: "Selecciona tus platillos y bebidas.",
+    daily: "Menú del día",
     cartTitle: "Tu pedido",
     emptyCart: "Todavía no has agregado productos.",
     noteSuggestionsTitle: "¿Quieres agregar algo?",
@@ -1144,6 +1164,7 @@ const T = {
     table: "Table",
     menuTitle: "Our menu",
     menuSubtitle: "Choose your food and drinks.",
+    daily: "Daily special",
     cartTitle: "Your order",
     emptyCart: "You haven't added any products yet.",
     noteSuggestionsTitle: "Would you like to add anything?",
@@ -2029,9 +2050,11 @@ function esHorarioComida() {
 }
 
 function categoriasDisponibles() {
-  return esHorarioComida()
+  const base = esHorarioComida()
     ? ["all", "hotDrinks", "lunch", "drinks", "beer", "beerMix", "mezcal"]
     : ["all", "breakfast", "hotDrinks", "drinks", "beer", "beerMix", "mezcal"];
+  if (productosMenuDia.length) base.splice(3, 0, "daily");
+  return base;
 }
 
 function renderMenu() {
@@ -2053,9 +2076,10 @@ function renderMenu() {
     });
   }
 
+  const catalogoCompleto = [...productos, ...productosMenuDia];
   const filtrados = categoriaActual === "all"
-    ? productos.filter(p => disponibles.includes(p.categoria))
-    : productos.filter(p => p.categoria === categoriaActual && disponibles.includes(p.categoria));
+    ? catalogoCompleto.filter(p => disponibles.includes(p.categoria))
+    : catalogoCompleto.filter(p => p.categoria === categoriaActual && disponibles.includes(p.categoria));
 
   grid.innerHTML = filtrados.map(producto => `
     <article class="product-card">
@@ -2241,7 +2265,7 @@ document.getElementById("menuGrid").addEventListener("click", event => {
   const button = event.target.closest("[data-add]");
   if (!button) return;
 
-  const producto = productos.find(item => item.id === button.dataset.add);
+  const producto = [...productos, ...productosMenuDia].find(item => item.id === button.dataset.add);
   if (!producto) return;
 
   if (productosConEleccionDeCarne.has(producto.id)) {
@@ -3023,6 +3047,84 @@ document.getElementById("langBtn").addEventListener("click", () => {
 <script>
 
 /* =========================================
+   21. MENÚ DEL DÍA EDITABLE (FIRESTORE)
+========================================= */
+
+function actualizarEditorMenuDia() {
+  const input = document.getElementById("dailyMenuInput");
+  if (!input) return;
+  input.value = productosMenuDia.map(p => `${p.nombre} | ${p.descripcion || ""} | ${p.precio}`).join("\n");
+}
+
+function escucharMenuDelDia() {
+  if (unsubscribeMenuDia) unsubscribeMenuDia();
+  unsubscribeMenuDia = menuDiaRef.onSnapshot(doc => {
+    const data = doc.exists ? doc.data() : {};
+    productosMenuDia = Array.isArray(data.productos) ? data.productos.map((p, i) => ({
+      id: p.id || `menu-dia-${i}`,
+      nombre: String(p.nombre || ""),
+      nombreEn: String(p.nombre || ""),
+      descripcion: String(p.descripcion || ""),
+      descripcionEn: String(p.descripcion || ""),
+      precio: Number(p.precio || 0),
+      categoria: "daily",
+      tipo: "comida"
+    })).filter(p => p.nombre && Number.isFinite(p.precio) && p.precio >= 0) : [];
+    renderMenu();
+    if (staffUser) actualizarEditorMenuDia();
+  }, error => {
+    console.error("Error al cargar menú del día:", error);
+  });
+}
+
+document.getElementById("saveDailyMenuBtn").addEventListener("click", async () => {
+  const input = document.getElementById("dailyMenuInput");
+  const status = document.getElementById("dailyMenuStatus");
+  const lineas = input.value.split("\n").map(linea => linea.trim()).filter(Boolean);
+  const nuevos = [];
+
+  for (let i = 0; i < lineas.length; i++) {
+    const partes = lineas[i].split("|").map(x => x.trim());
+    const nombre = partes[0] || "";
+    const descripcion = partes[1] || "";
+    const precioTexto = (partes[2] || "").replace(/[$,]/g, "");
+    const precio = Number(precioTexto);
+    if (!nombre || partes.length < 3 || precioTexto === "" || !Number.isFinite(precio) || precio < 0) {
+      status.textContent = `Revisa la línea ${i + 1}. Usa: Nombre | Descripción | Precio`;
+      status.style.color = "#b42318";
+      return;
+    }
+    nuevos.push({ id: `menu-dia-${Date.now()}-${i}`, nombre, descripcion, precio });
+  }
+
+  const boton = document.getElementById("saveDailyMenuBtn");
+  boton.disabled = true;
+  status.textContent = "Guardando...";
+  try {
+    await menuDiaRef.set({ productos: nuevos, actualizado: firebase.firestore.FieldValue.serverTimestamp() });
+    status.textContent = "Menú del día actualizado y visible para los comensales.";
+    status.style.color = "#267344";
+  } catch (error) {
+    console.error("Error al guardar menú del día:", error);
+    status.textContent = "No se pudo guardar. Revisa las reglas de Firestore.";
+    status.style.color = "#b42318";
+  } finally {
+    boton.disabled = false;
+  }
+});
+
+document.getElementById("clearDailyMenuBtn").addEventListener("click", async () => {
+  if (!confirm("¿Quieres quitar todos los platillos del menú del día?")) return;
+  try {
+    await menuDiaRef.set({ productos: [], actualizado: firebase.firestore.FieldValue.serverTimestamp() });
+    document.getElementById("dailyMenuStatus").textContent = "El menú del día quedó vacío.";
+  } catch (error) {
+    console.error(error);
+    document.getElementById("dailyMenuStatus").textContent = "No se pudo vaciar el menú. Revisa las reglas de Firestore.";
+  }
+});
+
+/* =========================================
    22. CAMBIAR ENTRE PANTALLAS
 ========================================= */
 
@@ -3206,6 +3308,7 @@ document.getElementById("logoutBtn").addEventListener("click", async () => {
 auth.onAuthStateChanged(user => {
 
   staffUser = user;
+  escucharMenuDelDia();
 
   if (unsubscribePedidos) {
     unsubscribePedidos();
@@ -3269,4 +3372,3 @@ mostrarPantalla("customer");
 
 </body>
 </html>
-
