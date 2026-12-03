@@ -3500,10 +3500,12 @@ document.getElementById("stockList").addEventListener("click", async event => {
   if (estado) estado.textContent = "Actualizando menú...";
 
   try {
+    // Reemplaza el mapa completo para que las claves eliminadas
+    // (productos que vuelven a estar disponibles) sí desaparezcan de Firestore.
     await disponibilidadRef.set({
       agotados: agotadosActualizados,
       actualizado: firebase.firestore.FieldValue.serverTimestamp()
-    }, { merge: true });
+    });
     if (estado) {
       estado.textContent = boton.dataset.stockNext === "sold"
         ? "Producto marcado como agotado."
