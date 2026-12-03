@@ -2021,12 +2021,41 @@ function descOf(product) {
 
 let categoriaActual = "all";
 
+// El menú cambia automáticamente a las 2:00 p. m. según la hora local del dispositivo.
+// Las bebidas calientes permanecen disponibles durante todo el día.
+function esHorarioComida() {
+  const ahora = new Date();
+  return ahora.getHours() >= 14;
+}
+
+function categoriasDisponibles() {
+  return esHorarioComida()
+    ? ["all", "hotDrinks", "lunch", "drinks", "beer", "beerMix", "mezcal"]
+    : ["all", "breakfast", "hotDrinks", "drinks", "beer", "beerMix", "mezcal"];
+}
+
 function renderMenu() {
   const grid = document.getElementById("menuGrid");
+  const disponibles = categoriasDisponibles();
+
+  // Oculta la categoría que no corresponde al horario.
+  document.querySelectorAll(".category-btn").forEach(button => {
+    const categoria = button.dataset.category;
+    button.hidden = !disponibles.includes(categoria);
+  });
+
+  // Si el horario cambia mientras el cliente tiene una categoría abierta,
+  // regresamos a "Todos" para evitar mostrar una categoría fuera de horario.
+  if (!disponibles.includes(categoriaActual)) {
+    categoriaActual = "all";
+    document.querySelectorAll(".category-btn").forEach(button => {
+      button.classList.toggle("active", button.dataset.category === "all");
+    });
+  }
 
   const filtrados = categoriaActual === "all"
-    ? productos
-    : productos.filter(p => p.categoria === categoriaActual);
+    ? productos.filter(p => disponibles.includes(p.categoria))
+    : productos.filter(p => p.categoria === categoriaActual && disponibles.includes(p.categoria));
 
   grid.innerHTML = filtrados.map(producto => `
     <article class="product-card">
@@ -3231,9 +3260,13 @@ renderMenu();
 renderCarrito();
 applyLanguage();
 
+// Actualiza el menú periódicamente por si la página permanece abierta al llegar las 2 p. m.
+setInterval(renderMenu, 60 * 1000);
+
 mostrarPantalla("customer");
 
 </script>
 
 </body>
 </html>
+
