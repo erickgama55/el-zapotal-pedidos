@@ -1038,6 +1038,69 @@ body {
   .hero-logo { width: 170px; max-width: 62%; max-height: 170px; }
 }
 
+
+/* DISPONIBILIDAD DE PRODUCTOS Y ALERTAS */
+.product-card.sold-out { opacity: .76; }
+.sold-out-label {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  margin: 0 0 10px;
+  padding: 5px 9px;
+  border-radius: 20px;
+  background: #f8e6df;
+  color: #9d3f2d;
+  font-size: 11px;
+  font-weight: 800;
+}
+.add-btn:disabled {
+  background: #9a9a90 !important;
+  border-color: #85857c !important;
+  box-shadow: 0 2px 0 #77776f !important;
+  cursor: not-allowed;
+  transform: none !important;
+  filter: none !important;
+}
+.stock-manager {
+  margin: 18px 0 22px;
+  padding: 18px;
+  border: 1px solid #e5cda5;
+  border-radius: 14px;
+  background: linear-gradient(145deg,#fbf4e8,#fffdf8);
+  box-shadow: inset 4px 0 0 var(--gold), 0 5px 0 #e8ddc9;
+}
+.stock-manager h3 { color: var(--green); margin-bottom: 6px; font-family: Georgia,serif; }
+.stock-manager p { color: var(--muted); font-size: 12px; line-height: 1.5; margin-bottom: 13px; }
+.stock-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.stock-row {
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:10px 11px; background:#fffefa; border:1px solid #e5dac7; border-radius:10px;
+  font-size:12px;
+}
+.stock-row button {
+  flex:0 0 auto; border:0; border-radius:20px; padding:7px 10px;
+  font-size:11px; font-weight:800; color:#fff; background:#37875a;
+}
+.stock-row button.is-sold { background:#b75b43; }
+.stock-status-note { margin-top:12px !important; font-weight:700; }
+.sound-control {
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;
+  margin:14px 0; padding:13px 15px; border:1px solid #e3d7c3; border-radius:12px;
+  background:#fffefa;
+}
+.sound-control p { color:var(--muted); font-size:12px; line-height:1.4; flex:1; min-width:170px; }
+.sound-control button {
+  border:1px solid #10271d; border-radius:25px; padding:10px 14px;
+  color:white; background:linear-gradient(180deg,#315b40,#183b2b);
+  font-size:12px; font-weight:800; box-shadow:0 3px 0 #0d2118;
+}
+.sound-control button.sound-off { color:var(--green); background:#eee7d9; border-color:#d4c7b1; box-shadow:0 3px 0 #d4c7b1; }
+@media(max-width:520px) {
+  .stock-list { grid-template-columns:1fr; }
+  .sound-control { align-items:stretch; }
+  .sound-control button { width:100%; }
+}
+
 </style>
 </head>
 
@@ -1286,6 +1349,15 @@ body {
       <p id="dailyMenuStatus" style="margin:10px 0 0;font-size:13px;"></p>
     </section>
 
+    <section class="stock-manager">
+      <h3>Disponibilidad de productos</h3>
+      <p>Marca como agotado lo que ya no tengas. El cambio se refleja inmediatamente en el menú de los clientes. Puedes volver a habilitarlo cuando esté disponible.</p>
+      <div id="stockList" class="stock-list">
+        <div class="cart-empty">Cargando productos...</div>
+      </div>
+      <p id="stockStatus" class="stock-status-note"></p>
+    </section>
+
     <nav class="staff-tabs">
 
       <button class="staff-tab active" data-view="all" data-i18n="allOrders">
@@ -1301,6 +1373,11 @@ body {
       </button>
 
     </nav>
+
+    <div class="sound-control">
+      <p id="soundHelp">Activa el sonido en este dispositivo para escuchar una alerta cuando llegue un pedido nuevo.</p>
+      <button type="button" id="soundToggleBtn" class="sound-off">Activar sonido</button>
+    </div>
 
     <div id="ordersList" class="orders-list">
 
@@ -1375,6 +1452,14 @@ let pedidos = [];
 let productosMenuDia = [];
 let unsubscribeMenuDia = null;
 const menuDiaRef = db.collection("configuracion").doc("menuDelDia");
+
+const disponibilidadRef = db.collection("configuracion").doc("disponibilidadMenu");
+let productosAgotados = {};
+let unsubscribeDisponibilidad = null;
+let sonidoActivado = false;
+let contextoAudio = null;
+let snapshotPedidosInicializado = false;
+
 
 let vista = "all";
 let staffUser = null;
@@ -2371,8 +2456,10 @@ function renderMenu() {
     ? catalogoCompleto.filter(p => disponibles.includes(p.categoria))
     : catalogoCompleto.filter(p => p.categoria === categoriaActual && disponibles.includes(p.categoria));
 
-  grid.innerHTML = filtrados.map(producto => `
-    <article class="product-card">
+  grid.innerHTML = filtrados.map(producto => {
+    const agotado = productosAgotados[producto.id] === true;
+    return `
+    <article class="product-card ${agotado ? "sold-out" : ""}">
 
       <div class="product-content">
 
@@ -2384,6 +2471,8 @@ function renderMenu() {
           ${escapeHtml(descOf(producto))}
         </p>
 
+        ${agotado ? `<span class="sold-out-label">${lang === "es" ? "AGOTADO" : "SOLD OUT"}</span>` : ""}
+
         <div class="product-bottom">
 
           <span class="product-price">
@@ -2393,8 +2482,9 @@ function renderMenu() {
           <button
             class="add-btn"
             data-add="${escapeHtml(producto.id)}"
+            ${agotado ? "disabled" : ""}
           >
-            + ${texto("add")}
+            ${agotado ? (lang === "es" ? "No disponible" : "Unavailable") : "+ " + texto("add")}
           </button>
 
         </div>
@@ -2402,7 +2492,8 @@ function renderMenu() {
       </div>
 
     </article>
-  `).join("");
+  `;
+  }).join("");
 }
 
 
@@ -2557,6 +2648,10 @@ document.getElementById("menuGrid").addEventListener("click", event => {
 
   const producto = [...productos, ...productosMenuDia].find(item => item.id === button.dataset.add);
   if (!producto) return;
+  if (productosAgotados[producto.id] === true) {
+    showToast(lang === "es" ? "Este producto está agotado." : "This product is sold out.");
+    return;
+  }
 
   if (productosConEleccionDeCarne.has(producto.id)) {
     abrirSelectorCarne(producto);
@@ -3336,6 +3431,156 @@ document.getElementById("langBtn").addEventListener("click", () => {
 
 <script>
 
+
+/* =========================================
+   DISPONIBILIDAD DE PRODUCTOS (FIRESTORE)
+========================================= */
+
+function todosLosProductosParaStock() {
+  return [...productos, ...productosMenuDia];
+}
+
+function renderListaStock() {
+  const contenedor = document.getElementById("stockList");
+  if (!contenedor) return;
+
+  const catalogo = todosLosProductosParaStock();
+  if (!catalogo.length) {
+    contenedor.innerHTML = '<div class="cart-empty">No hay productos cargados.</div>';
+    return;
+  }
+
+  contenedor.innerHTML = catalogo.map(producto => {
+    const agotado = productosAgotados[producto.id] === true;
+    return `
+      <div class="stock-row">
+        <span>${escapeHtml(producto.nombre)}</span>
+        <button type="button"
+          class="${agotado ? "is-sold" : ""}"
+          data-stock-id="${escapeHtml(producto.id)}"
+          data-stock-next="${agotado ? "available" : "sold"}">
+          ${agotado ? "Marcar disponible" : "Marcar agotado"}
+        </button>
+      </div>
+    `;
+  }).join("");
+}
+
+function escucharDisponibilidad() {
+  if (unsubscribeDisponibilidad) unsubscribeDisponibilidad();
+  unsubscribeDisponibilidad = disponibilidadRef.onSnapshot(doc => {
+    const data = doc.exists ? doc.data() : {};
+    productosAgotados = data.agotados && typeof data.agotados === "object"
+      ? data.agotados
+      : {};
+    renderMenu();
+    renderListaStock();
+  }, error => {
+    console.error("Error al cargar disponibilidad:", error);
+    const estado = document.getElementById("stockStatus");
+    if (estado) estado.textContent = "No se pudo cargar la disponibilidad.";
+  });
+}
+
+document.getElementById("stockList").addEventListener("click", async event => {
+  const boton = event.target.closest("[data-stock-id]");
+  if (!boton || !staffUser) return;
+
+  const id = boton.dataset.stockId;
+  const agotadosActualizados = { ...productosAgotados };
+
+  if (boton.dataset.stockNext === "sold") {
+    agotadosActualizados[id] = true;
+  } else {
+    delete agotadosActualizados[id];
+  }
+
+  boton.disabled = true;
+  const estado = document.getElementById("stockStatus");
+  if (estado) estado.textContent = "Actualizando menú...";
+
+  try {
+    await disponibilidadRef.set({
+      agotados: agotadosActualizados,
+      actualizado: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true });
+    if (estado) {
+      estado.textContent = boton.dataset.stockNext === "sold"
+        ? "Producto marcado como agotado."
+        : "Producto habilitado nuevamente.";
+      estado.style.color = "#267344";
+    }
+  } catch (error) {
+    console.error("Error al actualizar disponibilidad:", error);
+    if (estado) {
+      estado.textContent = "No se pudo actualizar. Revisa las reglas de Firestore.";
+      estado.style.color = "#b42318";
+    }
+  } finally {
+    boton.disabled = false;
+  }
+});
+
+
+/* =========================================
+   ALERTAS SONORAS DE PEDIDOS NUEVOS
+========================================= */
+
+function reproducirAlertaPedido() {
+  if (!sonidoActivado || !contextoAudio) return;
+
+  try {
+    if (contextoAudio.state === "suspended") contextoAudio.resume();
+
+    const ahora = contextoAudio.currentTime;
+    [0, 0.22, 0.44].forEach((desfase, indice) => {
+      const oscilador = contextoAudio.createOscillator();
+      const ganancia = contextoAudio.createGain();
+      oscilador.type = "sine";
+      oscilador.frequency.value = indice === 1 ? 1046 : 880;
+      ganancia.gain.setValueAtTime(0.0001, ahora + desfase);
+      ganancia.gain.exponentialRampToValueAtTime(0.22, ahora + desfase + 0.025);
+      ganancia.gain.exponentialRampToValueAtTime(0.0001, ahora + desfase + 0.18);
+      oscilador.connect(ganancia);
+      ganancia.connect(contextoAudio.destination);
+      oscilador.start(ahora + desfase);
+      oscilador.stop(ahora + desfase + 0.2);
+    });
+  } catch (error) {
+    console.warn("No se pudo reproducir la alerta sonora:", error);
+  }
+}
+
+async function alternarSonidoPedidos() {
+  const boton = document.getElementById("soundToggleBtn");
+  const ayuda = document.getElementById("soundHelp");
+
+  if (!sonidoActivado) {
+    try {
+      const AudioContextDisponible = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextDisponible) throw new Error("AudioContext no disponible");
+      if (!contextoAudio) contextoAudio = new AudioContextDisponible();
+      await contextoAudio.resume();
+      sonidoActivado = true;
+      boton.textContent = "Sonido activado";
+      boton.classList.remove("sound-off");
+      ayuda.textContent = "Este dispositivo emitirá una alerta cuando llegue un pedido nuevo.";
+      reproducirAlertaPedido();
+    } catch (error) {
+      console.error(error);
+      ayuda.textContent = "No se pudo activar el sonido. Revisa el volumen y los permisos del navegador.";
+    }
+  } else {
+    sonidoActivado = false;
+    boton.textContent = "Activar sonido";
+    boton.classList.add("sound-off");
+    ayuda.textContent = "El sonido está desactivado en este dispositivo.";
+  }
+}
+
+document.getElementById("soundToggleBtn").addEventListener("click", alternarSonidoPedidos);
+
+
 /* =========================================
    21. MENÚ DEL DÍA EDITABLE (FIRESTORE)
 ========================================= */
@@ -3361,6 +3606,7 @@ function escucharMenuDelDia() {
       tipo: "comida"
     })).filter(p => p.nombre && Number.isFinite(p.precio) && p.precio >= 0) : [];
     renderMenu();
+    renderListaStock();
     if (staffUser) actualizarEditorMenuDia();
   }, error => {
     console.error("Error al cargar menú del día:", error);
@@ -3599,6 +3845,7 @@ auth.onAuthStateChanged(user => {
 
   staffUser = user;
   escucharMenuDelDia();
+  escucharDisponibilidad();
 
   if (unsubscribePedidos) {
     unsubscribePedidos();
@@ -3606,6 +3853,7 @@ auth.onAuthStateChanged(user => {
   }
 
   if (user) {
+    snapshotPedidosInicializado = false;
 
     // El personal entra al panel.
     mostrarPantalla("staff");
@@ -3614,6 +3862,16 @@ auth.onAuthStateChanged(user => {
     unsubscribePedidos = ordenesRef
       .orderBy("creado", "desc")
       .onSnapshot(snapshot => {
+
+        if (snapshotPedidosInicializado) {
+          const nuevosPedidos = snapshot.docChanges().filter(change =>
+            change.type === "added" &&
+            change.doc.data().estado !== "entregado"
+          );
+          if (nuevosPedidos.length) reproducirAlertaPedido();
+        } else {
+          snapshotPedidosInicializado = true;
+        }
 
         pedidos = snapshot.docs.map(doc => ({
           id: doc.id,
@@ -3651,6 +3909,7 @@ auth.onAuthStateChanged(user => {
 
 renderMenu();
 renderCarrito();
+renderListaStock();
 applyLanguage();
 
 // Actualiza el menú periódicamente por si la página permanece abierta al llegar las 2 p. m.
