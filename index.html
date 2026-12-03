@@ -756,6 +756,210 @@ button:disabled {
     font-size: 10px;
   }
 }
+
+/* =========================================
+   IDENTIDAD VISUAL EL ZAPOTAL
+   Acabados cálidos, relieve y movimiento sutil
+========================================= */
+:root {
+  --green: #183b2b;
+  --green-dark: #10271d;
+  --green-light: #e6eee8;
+  --cream: #f4efe3;
+  --white: #fffdf8;
+  --text: #29291f;
+  --muted: #777266;
+  --border: #e4dac8;
+  --gold: #d6a64b;
+  --red: #b75b43;
+  --orange: #c87932;
+  --blue: #477da8;
+  --shadow: 0 10px 28px rgba(43, 39, 25, .10);
+  --radius: 18px;
+}
+body {
+  background:
+    radial-gradient(ellipse at 12% 8%, rgba(214,166,75,.10), transparent 32%),
+    radial-gradient(ellipse at 90% 35%, rgba(183,91,67,.07), transparent 30%),
+    var(--cream);
+}
+.header {
+  background: linear-gradient(115deg, #10271d 0%, #183b2b 65%, #294c38 100%);
+  border-bottom: 3px solid var(--gold);
+  box-shadow: 0 6px 20px rgba(16,39,29,.22);
+}
+.brand-name { text-shadow: 0 2px 0 rgba(0,0,0,.18); letter-spacing: 1.8px; }
+.brand-tagline { color: #e3c98f; }
+.hero {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 88% 18%, rgba(214,166,75,.22), transparent 27%),
+    linear-gradient(135deg, #10271d, #214b35 70%, #31583e);
+  border: 1px solid rgba(214,166,75,.38);
+  box-shadow: 0 14px 30px rgba(16,39,29,.18), inset 0 1px 0 rgba(255,255,255,.12);
+}
+.hero::after {
+  content: "✳";
+  position: absolute;
+  right: 18px;
+  bottom: -42px;
+  color: rgba(231,202,143,.13);
+  font-size: 170px;
+  line-height: 1;
+  pointer-events: none;
+}
+.hero h1, .hero p, .table-label { position: relative; z-index: 1; }
+.table-label {
+  background: rgba(214,166,75,.18);
+  border: 1px solid rgba(231,202,143,.42);
+  color: #fff8e8;
+}
+.section-title, .cart-title { color: var(--green); }
+.section-title::after {
+  content: "";
+  display: block;
+  width: 48px;
+  height: 3px;
+  margin-top: 9px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--red), var(--gold));
+}
+.category-btn, .staff-tab {
+  border: 1px solid #d9cdb9;
+  background: linear-gradient(180deg, #fffefa, #eee7d9);
+  box-shadow: 0 3px 0 #d4c7b1, 0 5px 10px rgba(44,38,25,.06);
+  transition: transform .16s ease, box-shadow .16s ease, background .2s ease;
+}
+.category-btn:hover, .staff-tab:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 0 #d4c7b1, 0 8px 14px rgba(44,38,25,.10);
+}
+.category-btn:active, .staff-tab:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #d4c7b1;
+}
+.category-btn.active, .staff-tab.active {
+  color: #fff;
+  border-color: #10271d;
+  background: linear-gradient(180deg, #315b40, #183b2b);
+  box-shadow: 0 3px 0 #0d2118, 0 6px 14px rgba(16,39,29,.20);
+}
+.product-card {
+  border: 1px solid #e5dac7;
+  background: linear-gradient(160deg, #fffefa, #fffdf8);
+  box-shadow: 0 4px 0 #e2d7c4, 0 7px 16px rgba(50,43,29,.06);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.product-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 7px 0 #e2d7c4, 0 13px 22px rgba(50,43,29,.10);
+}
+.product-name { color: #214b35; }
+.product-price { color: #a94f35; }
+.add-btn, .primary-btn, .action-btn, .meat-confirm {
+  background: linear-gradient(180deg, #315b40 0%, #183b2b 100%);
+  border: 1px solid #10271d;
+  box-shadow: 0 4px 0 #0d2118, 0 7px 13px rgba(16,39,29,.16), inset 0 1px 0 rgba(255,255,255,.16);
+  transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
+}
+.add-btn:hover, .primary-btn:hover, .action-btn:hover, .meat-confirm:hover {
+  filter: brightness(1.08);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 #0d2118, 0 10px 16px rgba(16,39,29,.19);
+}
+.add-btn:active, .primary-btn:active, .action-btn:active, .meat-confirm:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #0d2118, 0 3px 7px rgba(16,39,29,.14);
+}
+.cart-card, .staff-panel, .login-card, .meat-modal-card {
+  background: linear-gradient(160deg, #fffefa, #fffdf8);
+  border: 1px solid #e3d7c3;
+  box-shadow: 0 5px 0 #e6dccb, 0 12px 26px rgba(48,41,27,.08);
+}
+.cart-title { display: flex; align-items: center; gap: 10px; }
+.cart-title::before {
+  content: "✦";
+  color: var(--red);
+  font-family: Georgia, serif;
+  font-size: 20px;
+}
+.note-chip {
+  background: #f8f1e4;
+  border-color: #e5d3b4;
+  box-shadow: 0 2px 0 #e2d2b8;
+  transition: transform .15s ease, background .2s ease, box-shadow .15s ease;
+}
+.note-chip:hover { transform: translateY(-1px); }
+.note-chip:active { transform: translateY(1px); box-shadow: none; }
+.note-chip.active {
+  background: linear-gradient(180deg, #bd684a, #a94f35);
+  border-color: #98432e;
+  color: white;
+  box-shadow: 0 2px 0 #843a29;
+}
+.cart-note, .input-field, #dailyMenuInput {
+  background: #fffefa;
+  border-color: #ded2bf;
+  box-shadow: inset 0 2px 4px rgba(54,45,28,.045);
+}
+.cart-note:focus, .input-field:focus, #dailyMenuInput:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(214,166,75,.18);
+}
+.cart-total {
+  border-top: 1px dashed #d8c9b0;
+  padding-top: 15px;
+}
+.quantity-control button {
+  background: linear-gradient(180deg, #fffefa, #eee7d9);
+  border-color: #d9cdb9;
+  box-shadow: 0 2px 0 #d4c7b1;
+  transition: transform .12s ease;
+}
+.quantity-control button:active { transform: translateY(2px); box-shadow: none; }
+.daily-menu-editor {
+  background: linear-gradient(145deg, #fbf4e8, #fffdf8) !important;
+  border: 1px solid #e5cda5 !important;
+  box-shadow: inset 4px 0 0 var(--red), 0 5px 0 #e8ddc9;
+}
+.daily-menu-editor h3 { color: #a94f35 !important; }
+.order-card {
+  background: linear-gradient(145deg, #fffefa, #fffdf8);
+  box-shadow: 0 3px 0 #e7dece, 0 7px 14px rgba(50,43,29,.055);
+}
+.order-card.ready { border-left-color: #39865a; }
+.order-status { border: 1px solid rgba(200,121,50,.18); }
+.header-btn {
+  transition: background .18s ease, transform .15s ease;
+}
+.header-btn:active { transform: translateY(1px); }
+.meat-option {
+  background: #fffefa;
+  transition: border-color .18s ease, background .18s ease;
+}
+.meat-option:has(input:checked) {
+  border-color: var(--gold);
+  background: #fbf3e4;
+  box-shadow: inset 3px 0 0 var(--gold);
+}
+.toast {
+  border: 1px solid rgba(214,166,75,.45);
+  box-shadow: 0 8px 24px rgba(16,39,29,.25);
+}
+.footer {
+  color: #766d5c;
+  border-top: 1px solid rgba(196,154,85,.25);
+  background: rgba(255,253,248,.45);
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+  }
+}
+
 </style>
 </head>
 
