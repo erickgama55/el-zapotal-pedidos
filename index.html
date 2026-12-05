@@ -1157,6 +1157,218 @@ button {
 .product-price {
   font-size: 18px;
 }
+
+/* ==========================================
+   NUEVA IDENTIDAD VISUAL — EL ZAPOTAL
+   Artesanal · Cálida · Elegante
+========================================== */
+
+:root {
+  --cream: #f4efe4;
+  --white: #fffdf8;
+  --green: #183b2b;
+  --green-dark: #10271d;
+  --green-light: #e7ede5;
+  --gold: #c49a55;
+  --red: #a6533c;
+  --text: #292a23;
+  --muted: #777568;
+  --border: #e4dac8;
+  --radius: 18px;
+  --shadow: 0 8px 24px rgba(42, 35, 22, .07);
+}
+
+/* Fondo y estructura */
+body {
+  background: #f4efe4;
+  color: var(--text);
+}
+
+.container {
+  max-width: 1120px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Encabezado */
+.header {
+  background: linear-gradient(120deg, #10271d, #214b35);
+  border-bottom: 3px solid var(--gold);
+  box-shadow: 0 5px 18px rgba(16, 39, 29, .16);
+}
+
+.brand-name {
+  /* Conserva la tipografía especial del nombre */
+  letter-spacing: 1.8px;
+}
+
+.brand-tagline {
+  color: #e5cf9f;
+}
+
+/* Presentación principal */
+.hero {
+  border: 1px solid rgba(196, 154, 85, .45);
+  border-radius: 22px;
+  padding: 34px 28px;
+  background:
+    radial-gradient(circle at 90% 15%, rgba(196,154,85,.18), transparent 30%),
+    linear-gradient(135deg, #10271d, #285239);
+  box-shadow: 0 12px 28px rgba(16, 39, 29, .14);
+}
+
+.hero h1 {
+  color: #fffaf0;
+}
+
+.hero p {
+  color: #e5e8dc;
+  line-height: 1.75;
+}
+
+/* Títulos de secciones */
+.section-title {
+  color: #183b2b;
+  letter-spacing: .2px;
+}
+
+.section-subtitle {
+  color: #777568;
+  line-height: 1.7;
+}
+
+/* Categorías */
+.categories {
+  gap: 12px;
+  padding: 8px 2px 16px;
+}
+
+.category-btn {
+  border: 1px solid #d9cbb5;
+  border-radius: 30px;
+  background: #fffdf8;
+  color: #244632;
+  padding: 12px 19px;
+  box-shadow: 0 2px 7px rgba(50, 43, 29, .04);
+  transition: all .2s ease;
+}
+
+.category-btn.active {
+  background: #183b2b;
+  color: #fff;
+  border-color: #183b2b;
+  box-shadow: 0 4px 12px rgba(24, 59, 43, .2);
+}
+
+/* Tarjetas de productos */
+.menu-grid {
+  gap: 18px;
+}
+
+.product-card {
+  background: #fffdf8;
+  border: 1px solid #e5dac7;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 4px 14px rgba(50, 43, 29, .055);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.product-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 9px 22px rgba(50, 43, 29, .10);
+}
+
+.product-image {
+  background: #e8e2d5;
+}
+
+.product-content {
+  padding: 16px;
+}
+
+.product-name {
+  color: #214b35;
+  line-height: 1.4;
+}
+
+.product-description {
+  color: #777568;
+  line-height: 1.6;
+}
+
+.product-price {
+  color: #a6533c;
+  font-weight: 800;
+}
+
+/* Botones principales */
+.add-btn,
+.primary-btn,
+.action-btn,
+.meat-confirm {
+  border-radius: 12px;
+  transition: transform .15s ease, filter .15s ease;
+}
+
+.add-btn:active,
+.primary-btn:active,
+.action-btn:active,
+.meat-confirm:active {
+  transform: scale(.97);
+  filter: brightness(.94);
+}
+
+/* Carrito */
+.cart-card {
+  background: #fffdf8;
+  border: 1px solid #e5dac7;
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+}
+
+.cart-title {
+  color: #183b2b;
+}
+
+.cart-total {
+  color: #183b2b;
+  border-top: 1px solid #e5dac7;
+  padding-top: 15px;
+}
+
+/* Panel del personal */
+.staff-panel {
+  background: #fffdf8;
+  border: 1px solid #e5dac7;
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+}
+
+.order-card {
+  border-radius: 15px;
+}
+
+/* Mejor adaptación a pantallas pequeñas */
+@media (max-width: 600px) {
+  .hero {
+    padding: 25px 20px;
+    border-radius: 18px;
+  }
+
+  .menu-grid {
+    gap: 12px;
+  }
+
+  .product-content {
+    padding: 13px;
+  }
+
+  .category-btn {
+    padding: 11px 16px;
+  }
+}
+
 </style>
 </head>
 
