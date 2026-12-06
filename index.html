@@ -2856,8 +2856,8 @@ document.getElementById("sendOrderBtn").addEventListener("click", async () => {
 
     const tieneComida = items.some(item => item.tipo === "comida");
     const tieneBebida = items.some(item =>
-      item.tipo === "bebida" || item.categoria === "hotDrinks"
-    );
+  item.tipo === "bebida" && item.categoria === "drinks"
+);
 
     const nuevoPedido = {
       mesa: String(mesa),
@@ -2917,8 +2917,13 @@ function areasDelPedido(pedido) {
   const items = pedido.items || [];
 
   return {
-    cocina: items.some(item => item.tipo === "comida" && item.categoria !== "hotDrinks"),
-    barra: items.some(item => item.tipo === "bebida" || item.categoria === "hotDrinks")
+    cocina: items.some(item =>
+      item.tipo === "comida" || item.categoria === "hotDrinks"
+    ),
+
+    barra: items.some(item =>
+      item.tipo === "bebida" && item.categoria === "drinks"
+    )
   };
 
 }
