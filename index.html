@@ -1678,6 +1678,8 @@ const ordenesRef = db.collection("ordenes");
 const cortesCajaRef = db.collection("cortesCaja");
 const movimientosCajaRef = db.collection("movimientosCaja");
 const ADMIN_UID = "6SamWRZ1HVP80rLNMjKoGwc55rC3";
+const DAILY_MENU_EDITOR_UIDS = ["6SamWRZ1HVP80rLNMjKoGwc55rC3", "a64DrYlrtMZC3mLuF8IC2WWHFvo2"];
+function puedeEditarMenuDelDia() { return !!auth.currentUser && DAILY_MENU_EDITOR_UIDS.includes(auth.currentUser.uid); }
 const ADMIN_DELETE_EMAIL = "55erickgm@gmail.com";
 let esAdmin = false;
 let cajaActual = null;
@@ -4149,11 +4151,11 @@ function escucharMenuDelDia() {
 document.getElementById("saveDailyMenuBtn").addEventListener("click", async () => {
   const input = document.getElementById("dailyMenuInput");
   const status = document.getElementById("dailyMenuStatus");
-  if (!esAdmin) {
+  if (!puedeEditarMenuDelDia()) {
     const uidDetectado = auth.currentUser?.uid || "sin sesión";
     status.textContent = "No se guardó: esta cuenta no está reconocida como administradora. UID detectado: " + uidDetectado + ".";
     status.style.color = "#b42318";
-    console.error("Menú del día: usuario sin permisos de administrador", { uid: auth.currentUser?.uid || null, email: auth.currentUser?.email || null, ADMIN_UID });
+    console.error("Menú del día: usuario sin permisos de edición", { uid: auth.currentUser?.uid || null, email: auth.currentUser?.email || null, DAILY_MENU_EDITOR_UIDS });
     return;
   }
   const lineas = input.value.split("\n").map(linea => linea.trim()).filter(Boolean);
@@ -4195,7 +4197,7 @@ document.getElementById("saveDailyMenuBtn").addEventListener("click", async () =
 });
 
 document.getElementById("clearDailyMenuBtn").addEventListener("click", async () => {
-  if (!esAdmin) {
+  if (!puedeEditarMenuDelDia()) {
     const status = document.getElementById("dailyMenuStatus");
     status.textContent = "No se puede vaciar: esta cuenta no está reconocida como administradora. UID detectado: " + (auth.currentUser?.uid || "sin sesión") + ".";
     status.style.color = "#b42318";
