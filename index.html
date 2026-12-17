@@ -3902,7 +3902,7 @@ document.getElementById("langBtn").addEventListener("click", () => {
 ========================================= */
 
 function todosLosProductosParaStock() {
-  return [...productos, ...productosMenuDia];
+  return [...productos, ...productosMenuDia, ...productosPostresDia];
 }
 
 function renderListaStock() {
@@ -4103,10 +4103,19 @@ document.getElementById("soundToggleBtn").addEventListener("click", alternarSoni
    21. MENÚ DEL DÍA EDITABLE (FIRESTORE)
 ========================================= */
 
+function claveNombreDinamico(nombre) { return String(nombre || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim().replace(/\s+/g, " "); }
+function idDinamicoEstable(prefijo, nombre, existentes, usados) {
+  const clave = claveNombreDinamico(nombre);
+  const anterior = existentes.find(p => claveNombreDinamico(p.nombre) === clave && p.id && !usados.has(p.id));
+  let id = anterior?.id || (prefijo + "-" + (slugInventario(nombre) || "producto"));
+  const base = id; let sufijo = 2;
+  while (usados.has(id)) id = base + "-" + (sufijo++);
+  usados.add(id); return { id, anterior };
+}
 function actualizarEditorMenuDia() {
   const input = document.getElementById("dailyMenuInput");
   if (!input) return;
-  input.value = productosMenuDia.map(p => `${p.nombre} | ${p.descripcion || ""} | ${p.precio}`).join("\n");
+  input.value = productosMenuDia.map(p => [p.nombre, p.descripcion || "", p.precio, p.nombreEn || p.nombre, p.descripcionEn || p.descripcion || ""].join(" | ")).join("\n");
 }
 
 function escucharMenuDelDia() {
@@ -4116,9 +4125,9 @@ function escucharMenuDelDia() {
     productosMenuDia = Array.isArray(data.productos) ? data.productos.map((p, i) => ({
       id: p.id || `menu-dia-${i}`,
       nombre: String(p.nombre || ""),
-      nombreEn: String(p.nombre || ""),
+      nombreEn: String(p.nombreEn || p.nombre || ""),
       descripcion: String(p.descripcion || ""),
-      descripcionEn: String(p.descripcion || ""),
+      descripcionEn: String(p.descripcionEn || p.descripcion || ""),
       precio: Number(p.precio || 0),
       categoria: "daily",
       tipo: "comida"
@@ -4133,23 +4142,23 @@ function escucharMenuDelDia() {
 }
 
 document.getElementById("saveDailyMenuBtn").addEventListener("click", async () => {
+  if (!esAdmin) return;
   const input = document.getElementById("dailyMenuInput");
   const status = document.getElementById("dailyMenuStatus");
   const lineas = input.value.split("\n").map(linea => linea.trim()).filter(Boolean);
   const nuevos = [];
 
+  const usados = new Set();
   for (let i = 0; i < lineas.length; i++) {
     const partes = lineas[i].split("|").map(x => x.trim());
-    const nombre = partes[0] || "";
-    const descripcion = partes[1] || "";
-    const precioTexto = (partes[2] || "").replace(/[$,]/g, "");
-    const precio = Number(precioTexto);
+    const nombre = partes[0] || ""; const descripcion = partes[1] || "";
+    const precioTexto = (partes[2] || "").replace(/[$,]/g, ""); const precio = Number(precioTexto);
     if (!nombre || partes.length < 3 || precioTexto === "" || !Number.isFinite(precio) || precio < 0) {
-      status.textContent = `Revisa la línea ${i + 1}. Usa: Nombre | Descripción | Precio`;
-      status.style.color = "#b42318";
-      return;
+      status.textContent = `Revisa la línea ${i + 1}. Usa: Nombre | Descripción | Precio | Nombre EN | Descripción EN (opcional)`;
+      status.style.color = "#b42318"; return;
     }
-    nuevos.push({ id: `menu-dia-${Date.now()}-${i}`, nombre, descripcion, precio });
+    const { id, anterior } = idDinamicoEstable("menu-dia", nombre, productosMenuDia, usados);
+    nuevos.push({ id, nombre, descripcion, precio, nombreEn: partes[3] || anterior?.nombreEn || nombre, descripcionEn: partes[4] || anterior?.descripcionEn || descripcion });
   }
 
   const boton = document.getElementById("saveDailyMenuBtn");
@@ -4169,6 +4178,7 @@ document.getElementById("saveDailyMenuBtn").addEventListener("click", async () =
 });
 
 document.getElementById("clearDailyMenuBtn").addEventListener("click", async () => {
+  if (!esAdmin) return;
   if (!confirm("¿Quieres quitar todos los platillos del menú del día?")) return;
   try {
     await menuDiaRef.set({ productos: [], actualizado: firebase.firestore.FieldValue.serverTimestamp() });
@@ -4182,28 +4192,31 @@ document.getElementById("clearDailyMenuBtn").addEventListener("click", async () 
 
 function actualizarEditorPostresDia() {
   const input=document.getElementById("dailyDessertsInput");
-  if(input) input.value=productosPostresDia.map(p=>`${p.nombre} | ${p.descripcion||""} | ${p.precio}`).join("\n");
+  if(input) input.value=productosPostresDia.map(p=>[p.nombre,p.descripcion||"",p.precio,p.nombreEn||p.nombre,p.descripcionEn||p.descripcion||""].join(" | ")).join("\n");
 }
 function escucharPostresDelDia() {
   if(unsubscribePostresDia) unsubscribePostresDia();
   unsubscribePostresDia=postresDiaRef.onSnapshot(doc=>{
     const data=doc.exists?doc.data():{};
     productosPostresDia=Array.isArray(data.productos)?data.productos.map((p,i)=>({
-      id:p.id||`postre-dia-${i}`,nombre:String(p.nombre||""),nombreEn:String(p.nombre||""),
-      descripcion:String(p.descripcion||""),descripcionEn:String(p.descripcion||""),
+      id:p.id||`postre-dia-${i}`,nombre:String(p.nombre||""),nombreEn:String(p.nombreEn||p.nombre||""),
+      descripcion:String(p.descripcion||""),descripcionEn:String(p.descripcionEn||p.descripcion||""),
       precio:Number(p.precio||0),categoria:"postres",tipo:"comida"
     })).filter(p=>p.nombre&&Number.isFinite(p.precio)&&p.precio>=0):[];
     renderMenu();
+    renderListaStock();
     if(staffUser) actualizarEditorPostresDia();
   },err=>console.error("Error al cargar postres:",err));
 }
 document.getElementById("saveDailyDessertsBtn")?.addEventListener("click",async()=>{
   const input=document.getElementById("dailyDessertsInput"),status=document.getElementById("dailyDessertsStatus");
-  const lines=input.value.split("\n").map(x=>x.trim()).filter(Boolean),items=[];
+  const lines=input.value.split("\n").map(x=>x.trim()).filter(Boolean),items=[],usadosPostres=new Set();
+  if(!esAdmin){status.textContent="Solo administración puede modificar los postres.";return;}
   for(let i=0;i<lines.length;i++){
     const parts=lines[i].split("|").map(x=>x.trim()),priceText=(parts[2]||"").replace(/[$,]/g,""),price=Number(priceText);
-    if(!parts[0]||parts.length<3||priceText===""||!Number.isFinite(price)||price<0){status.textContent=`Revisa la línea ${i+1}. Usa: Nombre | Descripción | Precio`;status.style.color="#b42318";return;}
-    items.push({id:`postre-${Date.now()}-${i}`,nombre:parts[0],descripcion:parts[1],precio:price});
+    if(!parts[0]||parts.length<3||priceText===""||!Number.isFinite(price)||price<0){status.textContent=`Revisa la línea ${i+1}. Usa: Nombre | Descripción | Precio | Nombre EN | Descripción EN (opcional)`;status.style.color="#b42318";return;}
+    const {id,anterior}=idDinamicoEstable("postre",parts[0],productosPostresDia,usadosPostres);
+    items.push({id,nombre:parts[0],descripcion:parts[1],precio,nombreEn:parts[3]||anterior?.nombreEn||parts[0],descripcionEn:parts[4]||anterior?.descripcionEn||parts[1]});
   }
   const btn=document.getElementById("saveDailyDessertsBtn");btn.disabled=true;status.textContent="Guardando...";
   try{await postresDiaRef.set({productos:items,actualizado:firebase.firestore.FieldValue.serverTimestamp()});status.textContent="Postres actualizados.";status.style.color="#267344";}
@@ -4211,6 +4224,7 @@ document.getElementById("saveDailyDessertsBtn")?.addEventListener("click",async(
   finally{btn.disabled=false;}
 });
 document.getElementById("clearDailyDessertsBtn")?.addEventListener("click",async()=>{
+  if(!esAdmin)return;
   if(!confirm("¿Quieres quitar todos los postres disponibles?"))return;
   try{await postresDiaRef.set({productos:[],actualizado:firebase.firestore.FieldValue.serverTimestamp()});document.getElementById("dailyDessertsStatus").textContent="Lista de postres vacía.";}
   catch(e){console.error(e);document.getElementById("dailyDessertsStatus").textContent="No se pudo vaciar la lista.";}
@@ -4469,7 +4483,7 @@ function renderInventario(){
  el.innerHTML=inventarioItems.length?inventarioItems.map(x=>{const bajo=Number(x.cantidad||0)<=Number(x.minimo||0);return `<div class="inventory-row ${bajo?"low":""}" data-inventory-row="${escapeHtml(x.id)}"><strong>${escapeHtml(x.nombre)} ${bajo?'<span style="color:#a32620;font-size:10px"> · STOCK BAJO</span>':''}</strong><label style="font-size:10px;color:var(--muted)">Existencia<input class="input-field" data-inv-field="cantidad" type="number" min="0" step="0.001" value="${Number(x.cantidad)||0}" style="margin:3px 0 0"></label><label style="font-size:10px;color:var(--muted)">Mínimo<input class="input-field" data-inv-field="minimo" type="number" min="0" step="0.001" value="${Number(x.minimo)||0}" style="margin:3px 0 0"></label><span style="font-size:12px">${escapeHtml(x.unidad||"")}</span><button type="button" class="header-btn" data-save-inv="${escapeHtml(x.id)}" style="color:var(--green);border-color:var(--border)">Guardar</button></div>`}).join(""):'<p class="cart-empty">Todavía no hay ingredientes registrados.</p>';
  renderRecipeProductOptions();
 }
-function renderRecipeProductOptions(){const sel=document.getElementById("recipeProduct");if(!sel)return;const list=[...productos,...productosMenuDia];const prev=sel.value;sel.innerHTML=list.map(p=>`<option value="${escapeHtml(p.id)}">${escapeHtml(p.nombre)}</option>`).join("");if(list.some(p=>p.id===prev))sel.value=prev;else if(list.length){sel.value=list[0].id;const recipe=recetasProductos[sel.value];borradorReceta=(recipe?.ingredientes||[]).map(x=>({...x}));}renderRecipeRows();}
+function renderRecipeProductOptions(){const sel=document.getElementById("recipeProduct");if(!sel)return;const list=[...productos,...productosMenuDia,...productosPostresDia];const prev=sel.value;sel.innerHTML=list.map(p=>`<option value="${escapeHtml(p.id)}">${escapeHtml(p.nombre)}</option>`).join("");if(list.some(p=>p.id===prev))sel.value=prev;else if(list.length){sel.value=list[0].id;const recipe=recetasProductos[sel.value];borradorReceta=(recipe?.ingredientes||[]).map(x=>({...x}));}renderRecipeRows();}
 function renderRecipeRows(){const cont=document.getElementById("recipeRows");if(!cont)return;cont.innerHTML=borradorReceta.map((r,i)=>`<div class="recipe-row" data-recipe-row="${i}"><label style="font-size:11px">Ingrediente<select data-recipe-field="id" class="input-field" style="margin-top:4px">${inventarioItems.map(x=>`<option value="${escapeHtml(x.id)}" ${x.id===r.id?"selected":""}>${escapeHtml(x.nombre)} (${escapeHtml(x.unidad||"")})</option>`).join("")}</select></label><label style="font-size:11px">Cantidad por unidad<input data-recipe-field="cantidad" class="input-field" type="number" min="0.0001" step="0.0001" value="${Number(r.cantidad)||1}" style="margin-top:4px"></label><button type="button" class="header-btn" data-remove-recipe="${i}" style="color:#a32620;border-color:#efcaca">Quitar</button></div>`).join("")||'<p class="cart-empty">Agrega los ingredientes que consume una unidad de este producto.</p>';}
 document.getElementById("recipeProduct").addEventListener("change",()=>{const recipe=recetasProductos[document.getElementById("recipeProduct").value];borradorReceta=(recipe?.ingredientes||[]).map(x=>({...x}));renderRecipeRows();});
 document.getElementById("addRecipeRowBtn").addEventListener("click",()=>{if(!inventarioItems.length)return alert("Primero registra ingredientes en inventario.");borradorReceta.push({id:inventarioItems[0].id,cantidad:1});renderRecipeRows();});
@@ -4492,7 +4506,7 @@ async function descontarInventarioDeComanda(id, itemsForRound = null, roundNumbe
   items.forEach(item=>{const pid=String(item.id||"");const recipe=recipeMap[pid];if(!recipe||!Array.isArray(recipe.ingredientes)||!recipe.ingredientes.length){sinReceta.push(item.nombre||pid||"Producto");return;}recipe.ingredientes.forEach(ing=>{const q=Number(ing.cantidad||0)*Number(item.cantidad||1);if(q>0)totals[ing.id]=(totals[ing.id]||0)+q;});});
   if(sinReceta.length){tx.update(orderRef,{inventarioProcesado:false,inventarioSinReceta:sinReceta,inventarioIntentoEn:firebase.firestore.FieldValue.serverTimestamp()});return;}
   const stockSnaps={};for(const iid of Object.keys(totals))stockSnaps[iid]=await tx.get(inventarioRef.doc(iid));
-  Object.entries(totals).forEach(([iid,q])=>{const snap=stockSnaps[iid];if(!snap.exists)throw new Error("Falta ingrediente en inventario: "+iid);const d=snap.data();tx.update(inventarioRef.doc(iid),{cantidad:Number((Number(d.cantidad||0)-q).toFixed(4)),actualizado:firebase.firestore.FieldValue.serverTimestamp()});});
+  Object.entries(totals).forEach(([iid,q])=>{const snap=stockSnaps[iid];if(!snap.exists)throw new Error("Falta ingrediente en inventario: "+iid);const d=snap.data();const disponible=Number(d.cantidad||0);if(disponible<q)throw new Error("Inventario insuficiente para "+(d.nombre||iid)+": disponible "+disponible+", requerido "+q);tx.update(inventarioRef.doc(iid),{cantidad:Number((disponible-q).toFixed(4)),actualizado:firebase.firestore.FieldValue.serverTimestamp()});});
   const nuevas=[...procesadas,numero];tx.update(orderRef,{inventarioRondasProcesadas:nuevas,inventarioProcesado:true,inventarioProcesadoEn:firebase.firestore.FieldValue.serverTimestamp(),inventarioSinReceta:[]});
  });
 }
@@ -4537,6 +4551,20 @@ function renderAdmin() {
 }
 document.getElementById("adminOrderSearch").addEventListener("input",renderAdmin);
 document.getElementById("adminOrderStatus").addEventListener("change",renderAdmin);
+function fechaMovimientoEfectivaMs(m) {
+  const valor=m.fechaLiquidacion||m.fecha;
+  if(valor?.toMillis)return valor.toMillis(); if(valor?.toDate)return valor.toDate().getTime();
+  const t=valor?new Date(valor).getTime():0; return Number.isFinite(t)?t:0;
+}
+function inicioCajaActualMs() {
+  if(cajaActual?.abiertaEn?.toDate)return cajaActual.abiertaEn.toDate().getTime();
+  if(cajaActual?.abiertaEn?.toMillis)return cajaActual.abiertaEn.toMillis();
+  const hoy=new Date(); hoy.setHours(0,0,0,0); return hoy.getTime();
+}
+function movimientosLiquidadoCajaActual() {
+  const inicio=inicioCajaActualMs();
+  return movimientosCaja.filter(m=>m.estado==="liquidado"&&fechaMovimientoEfectivaMs(m)>=inicio);
+}
 function renderCaja() {
   const status = document.getElementById("cashStatus");
   const summary = document.getElementById("cashSummary");
@@ -4550,7 +4578,7 @@ function renderCaja() {
   });
   const total = pagos.reduce((a,p)=>a+Number(p.pago.importe || 0),0);
   const sum = metodo => pagos.filter(p=>p.pago.metodo===metodo).reduce((a,p)=>a+Number(p.pago.importe||0),0);
-  const ajustes = movimientosCaja.filter(m => m.estado === "liquidado").reduce((a,m)=>a+Number(m.importe||0),0);
+  const ajustes = movimientosLiquidadoCajaActual().reduce((a,m)=>a+Number(m.importe||0),0);
   status.innerHTML = cajaActual?.abierta ? '<span style="color:#267344;font-weight:700">Caja abierta</span> · Fondo inicial: '+money(cajaActual.fondoInicial||0)+' · Desde '+fechaLegible(cajaActual.abiertaEn) : '<span style="color:#b42318;font-weight:700">Caja cerrada</span>';
   summary.innerHTML = [["Pagos registrados",money(total)],["Efectivo",money(sum("efectivo"))],["Tarjeta",money(sum("tarjeta"))],["Transferencia",money(sum("transferencia"))],["Ajustes netos",money(ajustes)]].map(([l,v])=>`<div style="padding:10px;background:#fff;border:1px solid var(--border);border-radius:9px"><small>${l}</small><strong style="display:block;color:var(--green);font-size:18px;margin-top:4px">${v}</strong></div>`).join("");
   const hist = document.getElementById("cashHistory");
@@ -4640,7 +4668,7 @@ async function cargarCajaAdmin() {
   unsubscribeCaja=cortesCajaRef.where("abierta","==",true).limit(1).onSnapshot(s=>{ cajaActual=s.empty?null:{id:s.docs[0].id,...s.docs[0].data()}; renderCaja(); },e=>console.error("Caja:",e));
   if(unsubscribeCortesHistorial)unsubscribeCortesHistorial();
   unsubscribeCortesHistorial=cortesCajaRef.orderBy("abiertaEn","desc").limit(100).onSnapshot(s=>{cortesCajaHistorial=s.docs.map(d=>({id:d.id,...d.data()}));},e=>console.error("Historial de cortes:",e));
-  unsubscribeMovimientos=movimientosCajaRef.orderBy("fecha","desc").limit(100).onSnapshot(s=>{ movimientosCaja=s.docs.map(d=>({id:d.id,...d.data()})); renderCaja(); },e=>console.error("Movimientos:",e));
+  unsubscribeMovimientos=movimientosCajaRef.orderBy("fecha","desc").limit(1000).onSnapshot(s=>{ movimientosCaja=s.docs.map(d=>({id:d.id,...d.data()})); renderCaja(); },e=>console.error("Movimientos:",e));
 }
 document.getElementById("cashHistory").addEventListener("click", async e=>{
   const btn=e.target.closest("[data-settle-movement]"); if(!btn)return;
@@ -4686,7 +4714,7 @@ document.getElementById("adminOrdersList").addEventListener("click", async e=>{
   if(reopen) { const p=pedidos.find(x=>x.id===reopen.dataset.adminReopen); if(p&&confirm("¿Reabrir esta cuenta? El pago previo permanecerá en el historial y no se borrará.")){try{await ordenesRef.doc(p.id).update({cuentaEstado:"abierta",pago:firebase.firestore.FieldValue.delete(),historialAuditoria:firebase.firestore.FieldValue.arrayUnion({accion:"reapertura_cuenta",detalle:"Reabierta por administración; verificar el pago previo en el corte",usuario:staffUser.email||staffUser.uid,uid:staffUser.uid,fecha:new Date().toISOString()})});}catch(err){console.error(err);alert("No se pudo reabrir la cuenta.");}} }
 });
 document.getElementById("openCashBtn").addEventListener("click",async()=>{ if(!esAdmin)return; if(cajaActual)return alert("La caja ya está abierta."); const fondo=Number(document.getElementById("openingCashInput").value); if(!Number.isFinite(fondo)||fondo<0)return alert("Ingresa un fondo inicial válido."); try{ await cortesCajaRef.add({abierta:true,fondoInicial:fondo,abiertaEn:firebase.firestore.FieldValue.serverTimestamp(),abiertaPor:staffUser.uid}); document.getElementById("openingCashInput").value=""; }catch(e){console.error(e);alert("No se pudo abrir la caja.");} });
-document.getElementById("closeCashBtn").addEventListener("click",async()=>{ if(!esAdmin||!cajaActual)return alert("No hay una caja abierta."); const textoContado=prompt("¿Cuánto efectivo contaste en caja?","0"); if(textoContado===null)return; const contado=Number(textoContado); if(!Number.isFinite(contado)||contado<0)return; const inicioCaja=cajaActual.abiertaEn?.toDate?cajaActual.abiertaEn.toDate().getTime():0; const pagos=pedidos.filter(p=>p.estado==="entregado"&&p.pago?.metodo&&p.pago.registrado?.toDate&&p.pago.registrado.toDate().getTime()>=inicioCaja); const efectivo=pagos.filter(p=>p.pago.metodo==="efectivo").reduce((a,p)=>a+Number(p.pago.importe||0),0); const ajustesEfectivo=movimientosCaja.filter(m=>m.estado==="liquidado"&&m.metodo==="efectivo"&&m.fecha?.toDate&&m.fecha.toDate().getTime()>=inicioCaja).reduce((a,m)=>a+Number(m.importe||0),0); const esperado=Number(cajaActual.fondoInicial||0)+efectivo+ajustesEfectivo; const diferencia=Number((contado-esperado).toFixed(2)); if(!confirm(`Efectivo esperado: ${money(esperado)}\nContado: ${money(contado)}\nDiferencia: ${money(diferencia)}\n¿Cerrar caja?`))return; try{ await cortesCajaRef.doc(cajaActual.id).update({abierta:false,cerradaEn:firebase.firestore.FieldValue.serverTimestamp(),cerradaPor:staffUser.uid,efectivoEsperado:esperado,efectivoContado:contado,diferencia,ventasRegistradas:pagos.reduce((a,p)=>a+Number(p.pago.importe||0),0)}); }catch(e){console.error(e);alert("No se pudo cerrar la caja.");} });
+document.getElementById("closeCashBtn").addEventListener("click",async()=>{ if(!esAdmin||!cajaActual)return alert("No hay una caja abierta."); const textoContado=prompt("¿Cuánto efectivo contaste en caja?","0"); if(textoContado===null)return; const contado=Number(textoContado); if(!Number.isFinite(contado)||contado<0)return; const inicioCaja=cajaActual.abiertaEn?.toDate?cajaActual.abiertaEn.toDate().getTime():0; const pagos=pedidos.filter(p=>p.estado==="entregado"&&p.pago?.metodo&&p.pago.registrado?.toDate&&p.pago.registrado.toDate().getTime()>=inicioCaja); const efectivo=pagos.filter(p=>p.pago.metodo==="efectivo").reduce((a,p)=>a+Number(p.pago.importe||0),0); const ajustesEfectivo=movimientosLiquidadoCajaActual().filter(m=>m.metodo==="efectivo").reduce((a,m)=>a+Number(m.importe||0),0); const esperado=Number(cajaActual.fondoInicial||0)+efectivo+ajustesEfectivo; const diferencia=Number((contado-esperado).toFixed(2)); if(!confirm(`Efectivo esperado: ${money(esperado)}\nContado: ${money(contado)}\nDiferencia: ${money(diferencia)}\n¿Cerrar caja?`))return; try{ await cortesCajaRef.doc(cajaActual.id).update({abierta:false,cerradaEn:firebase.firestore.FieldValue.serverTimestamp(),cerradaPor:staffUser.uid,efectivoEsperado:esperado,efectivoContado:contado,diferencia,ventasRegistradas:pagos.reduce((a,p)=>a+Number(p.pago.importe||0),0)}); }catch(e){console.error(e);alert("No se pudo cerrar la caja.");} });
 document.getElementById("adminLogoutBtn").addEventListener("click",()=>auth.signOut());
 
 /* =========================================
