@@ -4138,13 +4138,24 @@ function escucharMenuDelDia() {
     actualizarEditorPostresDia();
   }, error => {
     console.error("Error al cargar menú del día:", error);
+    const status = document.getElementById("dailyMenuStatus");
+    if (status) {
+      status.textContent = "No se pudo leer el menú del día (" + (error?.code || "error") + "). Revisa las reglas de lectura de configuracion/menuDelDia.";
+      status.style.color = "#b42318";
+    }
   });
 }
 
 document.getElementById("saveDailyMenuBtn").addEventListener("click", async () => {
-  if (!esAdmin) return;
   const input = document.getElementById("dailyMenuInput");
   const status = document.getElementById("dailyMenuStatus");
+  if (!esAdmin) {
+    const uidDetectado = auth.currentUser?.uid || "sin sesión";
+    status.textContent = "No se guardó: esta cuenta no está reconocida como administradora. UID detectado: " + uidDetectado + ".";
+    status.style.color = "#b42318";
+    console.error("Menú del día: usuario sin permisos de administrador", { uid: auth.currentUser?.uid || null, email: auth.currentUser?.email || null, ADMIN_UID });
+    return;
+  }
   const lineas = input.value.split("\n").map(linea => linea.trim()).filter(Boolean);
   const nuevos = [];
 
@@ -4170,7 +4181,13 @@ document.getElementById("saveDailyMenuBtn").addEventListener("click", async () =
     status.style.color = "#267344";
   } catch (error) {
     console.error("Error al guardar menú del día:", error);
-    status.textContent = "No se pudo guardar. Revisa las reglas de Firestore.";
+    const codigo = error?.code || "error-desconocido";
+    const detalle = codigo === "permission-denied"
+      ? "Firestore rechazó el guardado por permisos. Verifica que las reglas publicadas tengan el UID correcto del administrador."
+      : codigo === "unavailable"
+        ? "Firestore no está disponible. Revisa tu conexión e inténtalo de nuevo."
+        : (error?.message || "Error inesperado al guardar.");
+    status.textContent = "No se pudo guardar (" + codigo + "): " + detalle;
     status.style.color = "#b42318";
   } finally {
     boton.disabled = false;
@@ -4178,7 +4195,12 @@ document.getElementById("saveDailyMenuBtn").addEventListener("click", async () =
 });
 
 document.getElementById("clearDailyMenuBtn").addEventListener("click", async () => {
-  if (!esAdmin) return;
+  if (!esAdmin) {
+    const status = document.getElementById("dailyMenuStatus");
+    status.textContent = "No se puede vaciar: esta cuenta no está reconocida como administradora. UID detectado: " + (auth.currentUser?.uid || "sin sesión") + ".";
+    status.style.color = "#b42318";
+    return;
+  }
   if (!confirm("¿Quieres quitar todos los platillos del menú del día?")) return;
   try {
     await menuDiaRef.set({ productos: [], actualizado: firebase.firestore.FieldValue.serverTimestamp() });
