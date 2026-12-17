@@ -1,0 +1,33 @@
+name: Validate El Zapotal
+on:
+  push:
+    branches: [main, "fix/**"]
+  pull_request:
+    branches: [main]
+jobs:
+  javascript-syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check inline JavaScript syntax
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const vm = require('node:vm');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)];
+          let checked = 0;
+          for (let i = 0; i < scripts.length; i++) {
+            const attrs = scripts[i][1] || '';
+            const code = scripts[i][2] || '';
+            if (/\\bsrc\\s*=/.test(attrs) || !code.trim()) continue;
+            try { new vm.Script(code, { filename: 'index.html:inline-script-' + (i + 1) }); }
+            catch (error) { console.error(error); process.exitCode = 1; }
+            checked++;
+          }
+          console.log('Inline scripts checked:', checked);
+          if (!checked) process.exit(1);
+          NODE
