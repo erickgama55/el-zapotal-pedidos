@@ -5,6 +5,12 @@ service cloud.firestore {
     function isAdmin() {
       return signedIn() && request.auth.uid == '6SamWRZ1HVP80rLNMjKoGwc55rC3';
     }
+    function canEditDailyMenu() {
+      return signedIn() && request.auth.uid in [
+        '6SamWRZ1HVP80rLNMjKoGwc55rC3',
+        'a64DrYlrtMZC3mLuF8IC2WWHFvo2'
+      ];
+    }
     function validPublicOrder() {
       return request.resource.data.keys().hasAll([
         'mesa', 'items', 'nota', 'total', 'estado', 'creado', 'fecha',
@@ -33,7 +39,7 @@ service cloud.firestore {
     // El menú, precios y disponibilidad se muestran públicamente.
     match /configuracion/{configId} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if isAdmin() || (configId == 'menuDelDia' && canEditDailyMenu());
     }
 
     // Inventario, recetas y caja quedan reservados a administración.
