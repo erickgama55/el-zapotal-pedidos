@@ -1170,6 +1170,133 @@ body.dark-mode .section-title,body.dark-mode h2,body.dark-mode h3,body.dark-mode
 #printReceipt{display:none}
 
 
+
+/* FASE 4 · CARRITO, CONFIRMACIÓN Y RETROALIMENTACIÓN */
+#cartSection{
+  position:relative;
+  overflow:hidden;
+  background:linear-gradient(155deg,#fffefa 0%,#fbf6eb 100%);
+  border:1px solid rgba(196,154,85,.48);
+  box-shadow:0 5px 0 #e6dccb,0 16px 34px rgba(48,41,27,.09);
+}
+#cartSection::before{
+  content:"";
+  position:absolute;inset:0 0 auto;height:4px;
+  background:linear-gradient(90deg,#a94f35,#d6a64b,#315b40);
+}
+#cartSection .cart-title{display:flex;align-items:center;gap:10px}
+#cartSection .cart-title::before{
+  content:"";display:inline-block;width:27px;height:27px;flex:0 0 27px;
+  border-radius:9px;background:#e9efE8;
+  box-shadow:inset 0 0 0 1px rgba(24,59,43,.10);
+}
+#cartItems .cart-empty{
+  display:grid;place-items:center;min-height:116px;padding:22px;
+  border:1px dashed #d8c9b0;border-radius:14px;background:#fbf7ee;
+  color:#777266;line-height:1.55;
+}
+#cartItems .cart-item{
+  border-bottom:1px solid rgba(112,91,57,.15);
+  transition:background .18s ease;
+}
+#cartItems .cart-item:focus-within{background:#fbf5e9}
+#cartItems .cart-item-price{font-variant-numeric:tabular-nums}
+#cartSection .cart-total{
+  margin-top:19px;padding:16px 2px 0;
+  border-top:1px solid #dfd2bd;
+  font-size:19px;
+}
+#cartSection #cartTotal{font-size:clamp(22px,5vw,27px);letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+#cartSection #sendOrderBtn{
+  position:relative;display:flex;align-items:center;justify-content:center;gap:10px;
+  min-height:56px;border-radius:14px;font-size:15px;letter-spacing:.1px;
+}
+#cartSection #sendOrderBtn::after{content:"→";font-size:19px;line-height:1}
+#cartSection #sendOrderBtn:disabled{filter:saturate(.6);transform:none}
+#cartSection #backToMenuSearchBtn{transition:background .18s,border-color .18s,transform .18s}
+#cartSection #backToMenuSearchBtn:hover{background:#f5eddd!important;border-color:#c49a55!important;transform:translateY(-1px)}
+#orderConfirmModal{
+  position:fixed;inset:0;z-index:10080;display:flex;align-items:center;justify-content:center;
+  padding:clamp(12px,4vw,24px);background:rgba(8,20,13,.76);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  opacity:1;visibility:visible;transition:opacity .18s ease,visibility .18s ease;
+}
+#orderConfirmModal.hidden{display:none!important}
+#orderConfirmModal .confirm-dialog{
+  width:min(100%,480px);max-height:min(88vh,760px);max-height:min(88dvh,760px);
+  overflow:auto;overscroll-behavior:contain;padding:clamp(19px,5vw,26px);
+  border:1px solid rgba(214,166,75,.68);border-radius:22px;
+  background:linear-gradient(155deg,#fffefa,#fffdf8);
+  box-shadow:0 24px 76px rgba(0,0,0,.32),0 4px 0 rgba(16,39,29,.08);
+  animation:orderConfirmIn .22s ease-out;
+}
+@keyframes orderConfirmIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+#orderConfirmModal .confirm-kicker{
+  display:inline-flex;align-items:center;gap:7px;margin-bottom:10px;
+  color:#a94f35;font-size:11px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase;
+}
+#orderConfirmModal .confirm-title{
+  color:var(--green);font:700 clamp(23px,5vw,28px)/1.2 Georgia,serif;margin:0 0 7px;
+}
+#orderConfirmModal .confirm-subtitle{color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 17px}
+#orderConfirmModal .confirm-items{
+  display:grid;gap:0;max-height:34vh;overflow:auto;padding:2px 12px;
+  border:1px solid #e6dccb;border-radius:14px;background:#fbf7ee;
+}
+#orderConfirmModal .confirm-item{
+  display:flex;justify-content:space-between;gap:12px;padding:11px 0;
+  border-bottom:1px solid rgba(112,91,57,.15);font-size:13px;line-height:1.4;
+}
+#orderConfirmModal .confirm-item:last-child{border-bottom:0}
+#orderConfirmModal .confirm-item-name{min-width:0;color:#29291f;font-weight:700;overflow-wrap:anywhere}
+#orderConfirmModal .confirm-item-meta{display:block;margin-top:3px;color:#777266;font-size:11px;font-weight:400}
+#orderConfirmModal .confirm-item-price{flex:0 0 auto;color:var(--green);font-weight:800;font-variant-numeric:tabular-nums}
+#orderConfirmModal .confirm-note{
+  margin-top:12px;padding:11px 12px;border-left:3px solid var(--gold);
+  border-radius:0 10px 10px 0;background:#f8f1e4;color:#655d4d;
+  font-size:12px;line-height:1.5;overflow-wrap:anywhere;
+}
+#orderConfirmModal .confirm-total{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin:16px 0;padding:14px 2px;border-top:1px dashed #d8c9b0;border-bottom:1px dashed #d8c9b0;
+  color:var(--green);font-size:14px;font-weight:750;
+}
+#orderConfirmModal .confirm-total strong{font-size:25px;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+#orderConfirmModal .confirm-actions{display:grid;grid-template-columns:.82fr 1.18fr;gap:9px}
+#orderConfirmModal .confirm-actions button{
+  min-height:49px;padding:11px;border-radius:12px;font-size:13px;font-weight:800;
+}
+#orderConfirmModal .confirm-edit{border:1px solid #dfd4c2;background:#f2ecdf;color:var(--green)}
+#orderConfirmModal .confirm-send{
+  border:1px solid #10271d;color:white;background:linear-gradient(180deg,#315b40,#183b2b);
+  box-shadow:0 3px 0 #0d2118,0 6px 12px rgba(16,39,29,.13);
+}
+#orderConfirmModal button:focus-visible{outline:3px solid rgba(196,154,85,.6);outline-offset:3px}
+#toast{
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  min-height:46px;padding:12px 19px;border:1px solid rgba(214,166,75,.55);
+  border-radius:14px;background:linear-gradient(135deg,#183b2b,#10271d);
+  box-shadow:0 10px 30px rgba(16,39,29,.28);font-weight:700;line-height:1.4;
+  animation:toastEnter .2s ease-out;
+}
+#toast.hidden{display:none!important}
+@keyframes toastEnter{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+@media(max-width:520px){
+  #orderConfirmModal{align-items:flex-end;padding:8px}
+  #orderConfirmModal .confirm-dialog{
+    width:100%;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);
+    padding:19px 15px max(16px,env(safe-area-inset-bottom));
+    border-radius:20px 20px 13px 13px;
+  }
+  #orderConfirmModal .confirm-items{max-height:31vh}
+  #orderConfirmModal .confirm-actions{gap:8px}
+  #orderConfirmModal .confirm-actions button{min-height:47px;padding:9px 7px;font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  #orderConfirmModal .confirm-dialog,#toast{animation:none!important}
+  #orderConfirmModal{transition:none!important}
+}
+
 </style>
 
 <style id="zapotal-operational-polish">
@@ -2131,6 +2258,22 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 </div>
 
 <!-- AVISO EMERGENTE -->
+
+<div id="orderConfirmModal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="orderConfirmTitle" aria-describedby="orderConfirmSubtitle">
+  <section class="confirm-dialog">
+    <span class="confirm-kicker">✦ <span data-confirm-kicker>Revisión final</span></span>
+    <h2 class="confirm-title" id="orderConfirmTitle" data-confirm-title>¿Confirmamos tu pedido?</h2>
+    <p class="confirm-subtitle" id="orderConfirmSubtitle" data-confirm-subtitle>Revisa los productos y el total antes de enviarlo.</p>
+    <div class="confirm-items" id="orderConfirmItems"></div>
+    <div id="orderConfirmNote" class="confirm-note hidden"></div>
+    <div class="confirm-total"><span data-confirm-total-label>Total del pedido</span><strong id="orderConfirmTotal">$0.00</strong></div>
+    <div class="confirm-actions">
+      <button type="button" class="confirm-edit" id="orderConfirmEdit">Seguir editando</button>
+      <button type="button" class="confirm-send" id="orderConfirmSend">Confirmar pedido</button>
+    </div>
+  </section>
+</div>
+
 <div id="toast" class="toast hidden"></div>
 
 <!-- SELECTOR OBLIGATORIO DE CARNE -->
@@ -6103,5 +6246,72 @@ document.getElementById("addRoundConfirm").addEventListener("click", confirmAddR
 document.addEventListener("keydown", event => { if (event.key === "Escape" && !document.getElementById("addRoundModal").classList.contains("hidden")) closeAddRoundModal(); });
 document.getElementById("addRoundModal").addEventListener("click", event => { if (event.target.id === "addRoundModal") closeAddRoundModal(); });
 </script>
+
+<script id="order-confirmation-ui">
+(() => {
+  const modal = document.getElementById("orderConfirmModal");
+  const sendButton = document.getElementById("sendOrderBtn");
+  const confirmButton = document.getElementById("orderConfirmSend");
+  const editButton = document.getElementById("orderConfirmEdit");
+  if (!modal || !sendButton || !confirmButton || !editButton) return;
+  let bypassConfirmation = false;
+  let previousFocus = null;
+  const close = () => {
+    modal.classList.add("hidden");
+    if (previousFocus) previousFocus.focus();
+  };
+  const open = () => {
+    if (!Array.isArray(carrito) || !carrito.length) return;
+    previousFocus = document.activeElement;
+    const isEnglish = lang === "en";
+    modal.querySelector("[data-confirm-kicker]").textContent = isEnglish ? "Final review" : "Revisión final";
+    modal.querySelector("[data-confirm-title]").textContent = isEnglish ? "Ready to place your order?" : "¿Confirmamos tu pedido?";
+    modal.querySelector("[data-confirm-subtitle]").textContent = isEnglish ? "Review your items and total before sending." : "Revisa los productos y el total antes de enviarlo.";
+    modal.querySelector("[data-confirm-total-label]").textContent = isEnglish ? "Order total" : "Total del pedido";
+    editButton.textContent = isEnglish ? "Keep editing" : "Seguir editando";
+    confirmButton.textContent = isEnglish ? "Confirm order" : "Confirmar pedido";
+    document.getElementById("orderConfirmItems").innerHTML = carrito.map(item => {
+      const name = isEnglish ? (item.nombreEn || item.nombre) : item.nombre;
+      const meat = item.carne ? (isEnglish ? (item.carneEn || item.carne) : item.carne) : "";
+      const quantity = isEnglish ? "Qty." : "Cant.";
+      return '<div class="confirm-item"><div class="confirm-item-name">' + escapeHtml(name) +
+        '<span class="confirm-item-meta">' + quantity + ': ' + Number(item.cantidad) +
+        (meat ? ' · ' + escapeHtml(meat) : '') + '</span></div><strong class="confirm-item-price">' +
+        money(Number(item.precio) * Number(item.cantidad)) + '</strong></div>';
+    }).join("");
+    const note = document.getElementById("orderNote").value.trim();
+    const noteBox = document.getElementById("orderConfirmNote");
+    noteBox.classList.toggle("hidden", !note);
+    noteBox.textContent = note ? (isEnglish ? "Note: " : "Indicaciones: ") + note : "";
+    const total = carrito.reduce((sum,item) => sum + Number(item.precio) * Number(item.cantidad),0);
+    document.getElementById("orderConfirmTotal").textContent = money(total);
+    modal.classList.remove("hidden");
+    confirmButton.focus();
+  };
+  sendButton.addEventListener("click", event => {
+    if (bypassConfirmation) { bypassConfirmation = false; return; }
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    open();
+  }, true);
+  editButton.addEventListener("click", close);
+  modal.addEventListener("click", event => { if (event.target === modal) close(); });
+  document.addEventListener("keydown", event => {
+    if (modal.classList.contains("hidden")) return;
+    if (event.key === "Escape") { event.preventDefault(); close(); }
+    if (event.key === "Tab") {
+      const focusables = [editButton, confirmButton];
+      if (event.shiftKey && document.activeElement === focusables[0]) { event.preventDefault(); focusables[1].focus(); }
+      else if (!event.shiftKey && document.activeElement === focusables[1]) { event.preventDefault(); focusables[0].focus(); }
+    }
+  });
+  confirmButton.addEventListener("click", () => {
+    close();
+    bypassConfirmation = true;
+    sendButton.click();
+  });
+})();
+</script>
+
 </body>
 </html>
