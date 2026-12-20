@@ -2765,7 +2765,7 @@ function renderMenu() {
     if (!consulta && categoriaActual !== "all" && !categorias.includes(categoriaActual)) return false;
     if (!consulta) return true;
     const textoBusqueda = [nameOf(p), descOf(p), p.categoria, ...(p.categorias || [])].filter(Boolean).join(" ").toLocaleLowerCase("es");
-    const normalizar = valor => valor.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "");
+    const normalizar = valor => valor.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     return normalizar(textoBusqueda).includes(normalizar(consulta));
   });
 
