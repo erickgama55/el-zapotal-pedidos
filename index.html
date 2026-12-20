@@ -3328,7 +3328,8 @@ document.getElementById("sendOrderBtn").addEventListener("click", async () => {
       entregado: false,
       cuentaEstado: "abierta",
       numeroRonda: 1,
-      itemsRondaActiva: items
+      itemsRondaActiva: items,
+      rondas: [{ numero: 1, items: items, fecha: new Date().toISOString() }]
     };
 
     await ordenesRef.add(nuevoPedido);
@@ -3552,7 +3553,7 @@ async function confirmAddRound() {
   const round = Number(pedido.numeroRonda || 1) + 1;
   button.disabled = true; button.textContent = "Enviando…";
   try {
-    await ordenesRef.doc(addRoundOrderId).update({ items: newItems, total, numeroRonda: round, itemsRondaActiva: selected, itemsEntregados: [], estado: "pendiente", entregado: false, fechaUltimaRonda: firebase.firestore.FieldValue.serverTimestamp(), estadoCocina: hasFood ? "pendiente" : null, estadoBarra: hasDrink ? "pendiente" : null, historialAuditoria: firebase.firestore.FieldValue.arrayUnion({ accion: "productos_adicionales", detalle: "Ronda " + round + ": " + selected.map(item => item.cantidad + "× " + item.nombre + (item.carne ? " (" + item.carne + ")" : "")).join("; ") + " · " + money(selected.reduce((sum, item) => sum + item.precio * item.cantidad, 0)), usuario: staffUser?.email || staffUser?.uid || "sin-identificar", uid: staffUser?.uid || null, fecha: new Date().toISOString() }) });
+    await ordenesRef.doc(addRoundOrderId).update({ items: newItems, total, numeroRonda: round, itemsRondaActiva: selected, rondas: firebase.firestore.FieldValue.arrayUnion({ numero: round, items: selected, fecha: new Date().toISOString() }), itemsEntregados: [], estado: "pendiente", entregado: false, fechaUltimaRonda: firebase.firestore.FieldValue.serverTimestamp(), estadoCocina: hasFood ? "pendiente" : null, estadoBarra: hasDrink ? "pendiente" : null, historialAuditoria: firebase.firestore.FieldValue.arrayUnion({ accion: "productos_adicionales", detalle: "Ronda " + round + ": " + selected.map(item => item.cantidad + "× " + item.nombre + (item.carne ? " (" + item.carne + ")" : "")).join("; ") + " · " + money(selected.reduce((sum, item) => sum + item.precio * item.cantidad, 0)), usuario: staffUser?.email || staffUser?.uid || "sin-identificar", uid: staffUser?.uid || null, fecha: new Date().toISOString() }) });
     closeAddRoundModal();
     showToast("Ronda " + round + " enviada a preparación (" + selected.length + " productos).");
   } catch (error) {
@@ -3630,6 +3631,20 @@ function crearPedido(pedido, id, area = "all") {
     );
   }
 
+  const historialRondas = Array.isArray(pedido.rondas) ? pedido.rondas : [];
+  const historialRondasHTML = area === "all" && historialRondas.length > 0 ? `
+    <details class="order-round-history">
+      <summary>Ver todas las rondas (${historialRondas.length})</summary>
+      ${[...historialRondas].sort((a,b) => Number(a.numero||0)-Number(b.numero||0)).map(ronda => `
+        <section class="order-round-entry">
+          <strong>Ronda ${Number(ronda.numero||1)}</strong>
+          <ul>
+            ${(Array.isArray(ronda.items)?ronda.items:[]).map(item => `<li><span>${Number(item.cantidad)||1}× ${escapeHtml(item.nombre||"Producto")}${item.carne ? " · "+escapeHtml(item.carne) : ""}</span><strong>${money((Number(item.precio)||0)*(Number(item.cantidad)||1))}</strong></li>`).join("")}
+          </ul>
+        </section>`).join("")}
+    </details>` : "";
+  const avisoHistorialAnterior = area === "all" && Number(pedido.numeroRonda||1) > 1 && historialRondas.length === 0 ? `
+    <div class="order-round-history-note">Esta comanda tiene ${Number(pedido.numeroRonda||1)} rondas. El desglose histórico de las rondas anteriores no estaba guardado en el sistema; las nuevas rondas sí quedarán registradas.</div>` : "";
   const estadoCocina = obtenerEstadoArea(pedido, "kitchen");
   const estadoBarra = obtenerEstadoArea(pedido, "bar");
 
@@ -3791,6 +3806,8 @@ function crearPedido(pedido, id, area = "all") {
         `}).join("")}
 
       </ul>
+      ${historialRondasHTML}
+      ${avisoHistorialAnterior}
 
       ${
         pedido.nota
@@ -5178,6 +5195,7 @@ function mostrarAuditoriaComanda(id){
 </div>
 <style id="add-round-modal-css">
 body.modal-open{overflow:hidden}.add-round-overlay{position:fixed;inset:0;z-index:10050;background:rgba(8,20,14,.72);display:flex;align-items:center;justify-content:center;padding:12px}.add-round-overlay.hidden{display:none!important}.add-round-dialog{width:min(100%,620px);max-height:88vh;max-height:88dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--cream,#f5f4ef);color:var(--text,#242820);border:1px solid var(--gold,#c49a55);border-radius:18px;padding:14px;box-shadow:0 20px 70px #0005}.add-round-header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}.add-round-header h2{font-size:19px;color:var(--green);margin-bottom:5px}.add-round-header p{font-size:13px;color:var(--muted);line-height:1.4}.add-round-header button{width:40px;height:40px;flex:0 0 40px;border:1px solid var(--border);border-radius:50%;background:#fff;color:var(--green);font-size:24px}#addRoundSearch{width:100%;height:48px;flex:0 0 48px;padding:10px 13px;border:1px solid var(--border);border-radius:12px;background:#fff;color:var(--text);font-size:16px;margin-bottom:10px}.add-round-list{min-height:80px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:grid;align-content:start;gap:7px;padding:1px 2px 8px}.add-round-item{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:60px;padding:9px 11px;background:#fff;border:1px solid var(--border);border-radius:11px;overflow:visible;position:relative}.add-round-info{display:grid;gap:4px;min-width:0;flex:1;overflow:visible}.add-round-info strong{font-size:14px;line-height:1.35;color:var(--green);overflow-wrap:anywhere}.add-round-info span{font-size:13px;font-weight:700;color:#a34f37} .add-round-meat-label{display:grid;gap:4px;margin-top:7px;font-size:12px;font-weight:700;color:var(--green)}.add-round-meat-label select{display:block;width:100%;min-height:42px;position:relative;z-index:2;border:1px solid var(--border);border-radius:8px;background:#fff;color:var(--text);padding:7px 9px;font-size:16px;appearance:auto;-webkit-appearance:menulist;pointer-events:auto}.add-round-controls{display:flex;align-items:center;gap:8px;flex:0 0 auto}.add-round-controls button{width:38px;height:38px;border:0;border-radius:50%;background:var(--green);color:#fff;font-size:22px}.add-round-controls button:disabled{opacity:.35}.add-round-controls output{min-width:18px;text-align:center;font-weight:700;color:var(--green)}.add-round-empty{padding:20px;text-align:center;color:var(--muted)}.add-round-footer{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:11px;margin-top:5px;border-top:1px solid var(--border)}.add-round-footer strong{grid-column:1/-1;color:var(--green);font-size:16px}.add-round-footer button{min-height:44px;border:1px solid var(--border);border-radius:10px;background:#fff;color:var(--green);font-weight:700;padding:8px}.add-round-footer #addRoundConfirm{background:var(--green);border-color:var(--green);color:#fff}.add-round-footer #addRoundConfirm:disabled{opacity:.4}@media(max-width:420px){.add-round-dialog{padding:11px}.add-round-item{padding:8px;gap:6px}.add-round-info strong{font-size:13px}.add-round-controls{gap:5px}.add-round-controls button{width:36px;height:36px}}
+.order-round-history{margin-top:12px;border:1px solid var(--border);border-radius:10px;background:rgba(255,255,255,.55);padding:10px 12px}.order-round-history summary{cursor:pointer;font-weight:700;color:var(--green);padding:3px}.order-round-entry{margin-top:10px;padding-top:9px;border-top:1px dashed var(--border)}.order-round-entry ul{list-style:none;margin:6px 0 0;padding:0}.order-round-entry li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;font-size:13px}.order-round-history-note{margin-top:10px;padding:9px 11px;border-radius:8px;background:#fff7e8;color:#79551d;font-size:12px}
 </style>
 <script id="add-round-modal-events">
 document.getElementById("addRoundSearch").addEventListener("input", renderAddRoundProducts);
