@@ -3479,42 +3479,77 @@ async function entregarPedido(id, pedido) {
   }
 }
 
-async function agregarProductosCuenta(id) {
+let addRoundOrderId = null;
+let addRoundCatalog = [];
+let addRoundQuantities = new Map();
+
+function agregarProductosCuenta(id) {
   const pedido = pedidos.find(p => p.id === id);
   if (!pedido) return;
   if (pedido.cuentaEstado === "cerrada" || pedido.pago?.metodo) return alert("Esta cuenta ya está cerrada. Solo administración puede reabrirla.");
   if (pedido.estado !== "entregado" && !todasLasAreasListas(pedido)) return alert("Primero termina y entrega la ronda actual. Después podrás agregar otra ronda.");
-  const catalogo = [...productos, ...productosMenuDia, ...productosPostresDia].filter(p => !productosAgotados[p.id] && !(p.id==="mezcal-ancestral" && mezcalAncestralAgotado()));
-  if (!catalogo.length) return alert("No hay productos disponibles.");
-  const opciones = catalogo.map((p,i)=>`${i+1}. ${p.nombre} — ${money(p.precio)}`).join("\n");
-  const seleccionados=[];
-  while(true){
-    const seleccion=prompt("AGREGAR A COMANDA "+id.slice(0,8)+" · Mesa "+(pedido.mesa||"General")+"\nEscribe el número del producto. Deja vacío para terminar:\n\n"+opciones);
-    if(seleccion===null)return;
-    if(!seleccion.trim())break;
-    const idx=Number(seleccion)-1;
-    if(!Number.isInteger(idx)||idx<0||idx>=catalogo.length){alert("Número de producto no válido.");continue;}
-    const producto=catalogo[idx];
-    const cantidadTxt=prompt("Cantidad de "+producto.nombre+":","1");
-    if(cantidadTxt===null)return;
-    const cantidad=Number(cantidadTxt);
-    if(!Number.isInteger(cantidad)||cantidad<1||cantidad>50){alert("Cantidad no válida (1 a 50).");continue;}
-    const personalizacion=solicitarPersonalizacion(producto);
-    if(personalizacion===null)continue;
-    seleccionados.push({id:producto.id,nombre:producto.nombre,nombreEn:producto.nombreEn||producto.nombre,precio:Number(producto.precio)||0,cantidad,tipo:producto.tipo||"comida",categoria:producto.categoria||null,precioVariable:producto.precioVariable===true,carne:null,carneEn:null,personalizacion});
-  }
-  if(!seleccionados.length)return;
-  const nuevos=[...(pedido.items||[]),...seleccionados];
-  const total=Number(nuevos.reduce((a,x)=>a+(Number(x.precio)||0)*(Number(x.cantidad)||1),0).toFixed(2));
-  const tieneComida=seleccionados.some(x=>x.tipo==="comida"||x.categoria==="hotDrinks");
-  const tieneBebida=seleccionados.some(x=>x.tipo==="bebida"&&x.categoria!=="hotDrinks");
-  const ronda=Number(pedido.numeroRonda||1)+1;
-  try {
-    await ordenesRef.doc(id).update({items:nuevos,total,numeroRonda:ronda,itemsRondaActiva:seleccionados,itemsEntregados:[],estado:"pendiente",entregado:false,fechaUltimaRonda:firebase.firestore.FieldValue.serverTimestamp(),estadoCocina:tieneComida?"pendiente":null,estadoBarra:tieneBebida?"pendiente":null,historialAuditoria:firebase.firestore.FieldValue.arrayUnion({accion:"productos_adicionales",detalle:`Ronda ${ronda}: ${seleccionados.map(x=>`${x.cantidad}× ${x.nombre}`).join("; ")} · ${money(seleccionados.reduce((a,x)=>a+x.precio*x.cantidad,0))}`,usuario:staffUser?.email||staffUser?.uid||"sin-identificar",uid:staffUser?.uid||null,fecha:new Date().toISOString()})});
-    showToast(`Ronda ${ronda} enviada a preparación (${seleccionados.length} productos).`);
-  } catch(e) { console.error(e); alert("No se pudieron agregar los productos. Revisa la conexión y los permisos de Firestore."); }
+  addRoundOrderId = id;
+  addRoundCatalog = [...productos, ...productosMenuDia, ...productosPostresDia].filter(p => !productosAgotados[p.id] && !(p.id === "mezcal-ancestral" && mezcalAncestralAgotado()));
+  addRoundQuantities = new Map();
+  document.getElementById("addRoundTitle").textContent = "Agregar productos · Mesa " + (pedido.mesa || "General");
+  document.getElementById("addRoundSearch").value = "";
+  renderAddRoundProducts();
+  document.getElementById("addRoundModal").classList.remove("hidden");
+  document.body.classList.add("modal-open");
+  setTimeout(() => document.getElementById("addRoundSearch").focus(), 80);
 }
 
+function closeAddRoundModal() {
+  document.getElementById("addRoundModal").classList.add("hidden");
+  document.body.classList.remove("modal-open");
+  addRoundOrderId = null;
+  addRoundCatalog = [];
+  addRoundQuantities.clear();
+}
+
+function renderAddRoundProducts() {
+  const container = document.getElementById("addRoundProducts");
+  const raw = document.getElementById("addRoundSearch").value.trim().toLocaleLowerCase("es");
+  const normalize = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("es");
+  const query = normalize(raw);
+  const visible = addRoundCatalog.filter(p => normalize(p.nombre).includes(query) || normalize(p.categoria).includes(query));
+  container.innerHTML = visible.length ? visible.map(p => {
+    const quantity = addRoundQuantities.get(p.id) || 0;
+    const price = Number(p.precioVariable ? precioPanActual : p.precio) || 0;
+    return `<article class="add-round-item"><div class="add-round-info"><strong>${escapeHtml(p.nombre)}</strong><span>${money(price)}</span></div><div class="add-round-controls"><button type="button" data-round-minus="${escapeHtml(p.id)}" aria-label="Restar ${escapeHtml(p.nombre)}" ${quantity === 0 ? "disabled" : ""}>−</button><output>${quantity}</output><button type="button" data-round-plus="${escapeHtml(p.id)}" aria-label="Agregar ${escapeHtml(p.nombre)}">+</button></div></article>`;
+  }).join("") : `<p class="add-round-empty">No encontramos productos disponibles.</p>`;
+  let units = 0, total = 0;
+  addRoundQuantities.forEach((quantity, id) => { const p = addRoundCatalog.find(x => x.id === id); if (p) { units += quantity; total += quantity * (Number(p.precioVariable ? precioPanActual : p.precio) || 0); } });
+  document.getElementById("addRoundSummary").textContent = units + (units === 1 ? " unidad" : " unidades") + " · " + money(total);
+  document.getElementById("addRoundConfirm").disabled = units === 0;
+}
+
+async function confirmAddRound() {
+  const pedido = pedidos.find(p => p.id === addRoundOrderId);
+  if (!pedido) return closeAddRoundModal();
+  const selected = [];
+  for (const [productId, quantity] of addRoundQuantities.entries()) {
+    const product = addRoundCatalog.find(p => p.id === productId);
+    if (!product || quantity < 1) continue;
+    const personalization = solicitarPersonalizacion(product);
+    if (personalization === null) return;
+    selected.push({ id: product.id, nombre: product.nombre, nombreEn: product.nombreEn || product.nombre, precio: Number(product.precioVariable ? precioPanActual : product.precio) || 0, cantidad: quantity, tipo: product.tipo || "comida", categoria: product.categoria || null, precioVariable: product.precioVariable === true, carne: null, carneEn: null, personalizacion });
+  }
+  if (!selected.length) return;
+  const newItems = [...(pedido.items || []), ...selected];
+  const total = Number(newItems.reduce((sum, item) => sum + (Number(item.precio) || 0) * (Number(item.cantidad) || 1), 0).toFixed(2));
+  const hasFood = selected.some(item => item.tipo === "comida" || item.categoria === "hotDrinks");
+  const hasDrink = selected.some(item => item.tipo === "bebida" && item.categoria !== "hotDrinks");
+  const round = Number(pedido.numeroRonda || 1) + 1;
+  const button = document.getElementById("addRoundConfirm");
+  button.disabled = true; button.textContent = "Enviando…";
+  try {
+    await ordenesRef.doc(addRoundOrderId).update({ items: newItems, total, numeroRonda: round, itemsRondaActiva: selected, itemsEntregados: [], estado: "pendiente", entregado: false, fechaUltimaRonda: firebase.firestore.FieldValue.serverTimestamp(), estadoCocina: hasFood ? "pendiente" : null, estadoBarra: hasDrink ? "pendiente" : null, historialAuditoria: firebase.firestore.FieldValue.arrayUnion({ accion: "productos_adicionales", detalle: "Ronda " + round + ": " + selected.map(item => item.cantidad + "× " + item.nombre).join("; ") + " · " + money(selected.reduce((sum, item) => sum + item.precio * item.cantidad, 0)), usuario: staffUser?.email || staffUser?.uid || "sin-identificar", uid: staffUser?.uid || null, fecha: new Date().toISOString() }) });
+    closeAddRoundModal();
+    showToast("Ronda " + round + " enviada a preparación (" + selected.length + " productos).");
+  } catch (error) { console.error(error); alert("No se pudieron agregar los productos. Revisa la conexión y los permisos de Firestore."); }
+  finally { button.disabled = false; button.textContent = "Agregar a comanda"; }
+}
 async function cobrarCuenta(id) {
   const pedido=pedidos.find(p=>p.id===id); if(!pedido)return;
   if(pedido.cuentaEstado==="cerrada"||pedido.pago?.metodo)return alert("Esta cuenta ya está cerrada.");
@@ -5123,5 +5158,24 @@ function mostrarAuditoriaComanda(id){
 
 </script>
 
+<div id="addRoundModal" class="add-round-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="addRoundTitle">
+  <section class="add-round-dialog">
+    <header class="add-round-header"><div><h2 id="addRoundTitle">Agregar productos a comanda</h2><p>Busca el producto y ajusta la cantidad con + y −.</p></div><button type="button" id="addRoundClose" aria-label="Cerrar">×</button></header>
+    <input id="addRoundSearch" type="search" autocomplete="off" placeholder="Buscar platillo o bebida…" aria-label="Buscar productos disponibles">
+    <div id="addRoundProducts" class="add-round-list"></div>
+    <footer class="add-round-footer"><strong id="addRoundSummary">0 unidades · $0.00</strong><button type="button" id="addRoundCancel">Cancelar</button><button type="button" id="addRoundConfirm" disabled>Agregar a comanda</button></footer>
+  </section>
+</div>
+<style id="add-round-modal-css">
+body.modal-open{overflow:hidden}.add-round-overlay{position:fixed;inset:0;z-index:10050;background:rgba(8,20,14,.72);display:flex;align-items:center;justify-content:center;padding:12px}.add-round-overlay.hidden{display:none!important}.add-round-dialog{width:min(100%,620px);max-height:88vh;max-height:88dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--cream,#f5f4ef);color:var(--text,#242820);border:1px solid var(--gold,#c49a55);border-radius:18px;padding:14px;box-shadow:0 20px 70px #0005}.add-round-header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}.add-round-header h2{font-size:19px;color:var(--green);margin-bottom:5px}.add-round-header p{font-size:13px;color:var(--muted);line-height:1.4}.add-round-header button{width:40px;height:40px;flex:0 0 40px;border:1px solid var(--border);border-radius:50%;background:#fff;color:var(--green);font-size:24px}#addRoundSearch{width:100%;height:48px;flex:0 0 48px;padding:10px 13px;border:1px solid var(--border);border-radius:12px;background:#fff;color:var(--text);font-size:16px;margin-bottom:10px}.add-round-list{min-height:80px;overflow-y:auto;overscroll-behavior:contain;display:grid;align-content:start;gap:7px;padding:1px 2px 8px}.add-round-item{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:60px;padding:9px 11px;background:#fff;border:1px solid var(--border);border-radius:11px}.add-round-info{display:grid;gap:4px;min-width:0}.add-round-info strong{font-size:14px;line-height:1.35;color:var(--green);overflow-wrap:anywhere}.add-round-info span{font-size:13px;font-weight:700;color:#a34f37}.add-round-controls{display:flex;align-items:center;gap:8px;flex:0 0 auto}.add-round-controls button{width:38px;height:38px;border:0;border-radius:50%;background:var(--green);color:#fff;font-size:22px}.add-round-controls button:disabled{opacity:.35}.add-round-controls output{min-width:18px;text-align:center;font-weight:700;color:var(--green)}.add-round-empty{padding:20px;text-align:center;color:var(--muted)}.add-round-footer{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:11px;margin-top:5px;border-top:1px solid var(--border)}.add-round-footer strong{grid-column:1/-1;color:var(--green);font-size:16px}.add-round-footer button{min-height:44px;border:1px solid var(--border);border-radius:10px;background:#fff;color:var(--green);font-weight:700;padding:8px}.add-round-footer #addRoundConfirm{background:var(--green);border-color:var(--green);color:#fff}.add-round-footer #addRoundConfirm:disabled{opacity:.4}@media(max-width:420px){.add-round-dialog{padding:11px}.add-round-item{padding:8px;gap:6px}.add-round-info strong{font-size:13px}.add-round-controls{gap:5px}.add-round-controls button{width:36px;height:36px}}
+</style>
+<script id="add-round-modal-events">
+document.getElementById("addRoundSearch").addEventListener("input", renderAddRoundProducts);
+document.getElementById("addRoundProducts").addEventListener("click", event => { const button = event.target.closest("[data-round-plus],[data-round-minus]"); if (!button) return; const id = button.dataset.roundPlus || button.dataset.roundMinus; const next = (addRoundQuantities.get(id) || 0) + (button.hasAttribute("data-round-plus") ? 1 : -1); if (next <= 0) addRoundQuantities.delete(id); else addRoundQuantities.set(id, Math.min(50, next)); renderAddRoundProducts(); });
+document.getElementById("addRoundClose").addEventListener("click", closeAddRoundModal);
+document.getElementById("addRoundCancel").addEventListener("click", closeAddRoundModal);
+document.getElementById("addRoundConfirm").addEventListener("click", confirmAddRound);
+document.getElementById("addRoundModal").addEventListener("click", event => { if (event.target.id === "addRoundModal") closeAddRoundModal(); });
+</script>
 </body>
 </html>
