@@ -1263,6 +1263,12 @@ body.dark-mode .section-title,body.dark-mode h2,body.dark-mode h3,body.dark-mode
       Selecciona tus platillos y bebidas.
     </p>
 
+    <div class="menu-search-wrap" style="position:relative;margin:18px 0 14px">
+      <label for="menuSearch" style="display:block;font-size:13px;font-weight:700;color:var(--green);margin-bottom:7px">Buscar producto</label>
+      <input id="menuSearch" type="search" autocomplete="off" placeholder="Escribe el nombre del platillo o bebida…" aria-label="Buscar productos del menú" style="width:100%;min-height:48px;padding:12px 46px 12px 15px;border:1px solid var(--border);border-radius:14px;background:#fff;color:var(--text);font-size:15px;box-shadow:0 3px 12px rgba(0,0,0,.04)">
+      <button type="button" id="clearMenuSearch" aria-label="Limpiar búsqueda" title="Limpiar búsqueda" style="position:absolute;right:8px;bottom:5px;width:38px;height:38px;border:0;border-radius:50%;background:var(--green-light);color:var(--green);font-size:20px;display:none">×</button>
+    </div>
+
     <nav class="categories" id="categories">
       <button class="category-btn active" data-category="all">
         Todo
@@ -2752,9 +2758,21 @@ function renderMenu() {
   }
 
   const catalogoCompleto = [...productos, ...productosMenuDia, ...productosPostresDia];
-  const filtrados = categoriaActual === "all"
-    ? catalogoCompleto.filter(p => (p.categorias || [p.categoria]).some(c => disponibles.includes(c)))
-    : catalogoCompleto.filter(p => (p.categorias || [p.categoria]).includes(categoriaActual) && disponibles.includes(categoriaActual));
+  const consulta = (document.getElementById("menuSearch")?.value || "").trim().toLocaleLowerCase("es");
+  const catalogoDisponible = catalogoCompleto.filter(p => (p.categorias || [p.categoria]).some(c => disponibles.includes(c)));
+  const filtrados = catalogoDisponible.filter(p => {
+    const categorias = p.categorias || [p.categoria];
+    if (!consulta && categoriaActual !== "all" && !categorias.includes(categoriaActual)) return false;
+    if (!consulta) return true;
+    const textoBusqueda = [nameOf(p), descOf(p), p.categoria, ...(p.categorias || [])].filter(Boolean).join(" ").toLocaleLowerCase("es");
+    const normalizar = valor => valor.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "");
+    return normalizar(textoBusqueda).includes(normalizar(consulta));
+  });
+
+  if (!filtrados.length) {
+    grid.innerHTML = `<div class="cart-empty" style="grid-column:1/-1;padding:24px;text-align:center">${lang === "es" ? "No encontramos productos con esa búsqueda." : "No products found."}</div>`;
+    return;
+  }
 
   grid.innerHTML = filtrados.map(producto => {
     const agotado = productosAgotados[producto.id] === true || (producto.id==="mezcal-ancestral" && mezcalAncestralAgotado());
@@ -2817,6 +2835,21 @@ document.querySelectorAll(".category-btn").forEach(button => {
 
   });
 
+});
+
+
+const menuSearchInput = document.getElementById("menuSearch");
+const clearMenuSearchButton = document.getElementById("clearMenuSearch");
+menuSearchInput?.addEventListener("input", () => {
+  if (clearMenuSearchButton) clearMenuSearchButton.style.display = menuSearchInput.value ? "block" : "none";
+  renderMenu();
+});
+clearMenuSearchButton?.addEventListener("click", () => {
+  if (!menuSearchInput) return;
+  menuSearchInput.value = "";
+  clearMenuSearchButton.style.display = "none";
+  renderMenu();
+  menuSearchInput.focus();
 });
 
 
