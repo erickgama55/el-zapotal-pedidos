@@ -3480,6 +3480,7 @@ async function entregarPedido(id, pedido) {
 }
 
 let addRoundOrderId = null;
+let addRoundReturnFocus = null;
 let addRoundCatalog = [];
 let addRoundQuantities = new Map();
 
@@ -3488,6 +3489,7 @@ function agregarProductosCuenta(id) {
   if (!pedido) return;
   if (pedido.cuentaEstado === "cerrada" || pedido.pago?.metodo) return alert("Esta cuenta ya está cerrada. Solo administración puede reabrirla.");
   if (pedido.estado !== "entregado" && !todasLasAreasListas(pedido)) return alert("Primero termina y entrega la ronda actual. Después podrás agregar otra ronda.");
+  addRoundReturnFocus = document.activeElement;
   addRoundOrderId = id;
   addRoundCatalog = [...productos, ...productosMenuDia, ...productosPostresDia].filter(p => !productosAgotados[p.id] && !(p.id === "mezcal-ancestral" && mezcalAncestralAgotado()));
   addRoundQuantities = new Map();
@@ -3505,6 +3507,8 @@ function closeAddRoundModal() {
   addRoundOrderId = null;
   addRoundCatalog = [];
   addRoundQuantities.clear();
+  if (addRoundReturnFocus && typeof addRoundReturnFocus.focus === "function") addRoundReturnFocus.focus();
+  addRoundReturnFocus = null;
 }
 
 function renderAddRoundProducts() {
@@ -5163,11 +5167,11 @@ function mostrarAuditoriaComanda(id){
     <header class="add-round-header"><div><h2 id="addRoundTitle">Agregar productos a comanda</h2><p>Busca el producto y ajusta la cantidad con + y −.</p></div><button type="button" id="addRoundClose" aria-label="Cerrar">×</button></header>
     <input id="addRoundSearch" type="search" autocomplete="off" placeholder="Buscar platillo o bebida…" aria-label="Buscar productos disponibles">
     <div id="addRoundProducts" class="add-round-list"></div>
-    <footer class="add-round-footer"><strong id="addRoundSummary">0 unidades · $0.00</strong><button type="button" id="addRoundCancel">Cancelar</button><button type="button" id="addRoundConfirm" disabled>Agregar a comanda</button></footer>
+    <footer class="add-round-footer"><strong id="addRoundSummary" role="status" aria-live="polite">0 unidades · $0.00</strong><button type="button" id="addRoundCancel">Cancelar</button><button type="button" id="addRoundConfirm" disabled>Agregar a comanda</button></footer>
   </section>
 </div>
 <style id="add-round-modal-css">
-body.modal-open{overflow:hidden}.add-round-overlay{position:fixed;inset:0;z-index:10050;background:rgba(8,20,14,.72);display:flex;align-items:center;justify-content:center;padding:12px}.add-round-overlay.hidden{display:none!important}.add-round-dialog{width:min(100%,620px);max-height:88vh;max-height:88dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--cream,#f5f4ef);color:var(--text,#242820);border:1px solid var(--gold,#c49a55);border-radius:18px;padding:14px;box-shadow:0 20px 70px #0005}.add-round-header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}.add-round-header h2{font-size:19px;color:var(--green);margin-bottom:5px}.add-round-header p{font-size:13px;color:var(--muted);line-height:1.4}.add-round-header button{width:40px;height:40px;flex:0 0 40px;border:1px solid var(--border);border-radius:50%;background:#fff;color:var(--green);font-size:24px}#addRoundSearch{width:100%;height:48px;flex:0 0 48px;padding:10px 13px;border:1px solid var(--border);border-radius:12px;background:#fff;color:var(--text);font-size:16px;margin-bottom:10px}.add-round-list{min-height:80px;overflow-y:auto;overscroll-behavior:contain;display:grid;align-content:start;gap:7px;padding:1px 2px 8px}.add-round-item{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:60px;padding:9px 11px;background:#fff;border:1px solid var(--border);border-radius:11px}.add-round-info{display:grid;gap:4px;min-width:0}.add-round-info strong{font-size:14px;line-height:1.35;color:var(--green);overflow-wrap:anywhere}.add-round-info span{font-size:13px;font-weight:700;color:#a34f37}.add-round-controls{display:flex;align-items:center;gap:8px;flex:0 0 auto}.add-round-controls button{width:38px;height:38px;border:0;border-radius:50%;background:var(--green);color:#fff;font-size:22px}.add-round-controls button:disabled{opacity:.35}.add-round-controls output{min-width:18px;text-align:center;font-weight:700;color:var(--green)}.add-round-empty{padding:20px;text-align:center;color:var(--muted)}.add-round-footer{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:11px;margin-top:5px;border-top:1px solid var(--border)}.add-round-footer strong{grid-column:1/-1;color:var(--green);font-size:16px}.add-round-footer button{min-height:44px;border:1px solid var(--border);border-radius:10px;background:#fff;color:var(--green);font-weight:700;padding:8px}.add-round-footer #addRoundConfirm{background:var(--green);border-color:var(--green);color:#fff}.add-round-footer #addRoundConfirm:disabled{opacity:.4}@media(max-width:420px){.add-round-dialog{padding:11px}.add-round-item{padding:8px;gap:6px}.add-round-info strong{font-size:13px}.add-round-controls{gap:5px}.add-round-controls button{width:36px;height:36px}}
+body.modal-open{overflow:hidden}.add-round-overlay{position:fixed;inset:0;z-index:10050;background:rgba(8,20,14,.72);display:flex;align-items:center;justify-content:center;padding:12px}.add-round-overlay.hidden{display:none!important}.add-round-dialog{width:min(100%,620px);max-height:88vh;max-height:88dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--cream,#f5f4ef);color:var(--text,#242820);border:1px solid var(--gold,#c49a55);border-radius:18px;padding:14px;box-shadow:0 20px 70px #0005}.add-round-header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}.add-round-header h2{font-size:19px;color:var(--green);margin-bottom:5px}.add-round-header p{font-size:13px;color:var(--muted);line-height:1.4}.add-round-header button{width:40px;height:40px;flex:0 0 40px;border:1px solid var(--border);border-radius:50%;background:#fff;color:var(--green);font-size:24px}#addRoundSearch{width:100%;height:48px;flex:0 0 48px;padding:10px 13px;border:1px solid var(--border);border-radius:12px;background:#fff;color:var(--text);font-size:16px;margin-bottom:10px}.add-round-list{min-height:80px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:grid;align-content:start;gap:7px;padding:1px 2px 8px}.add-round-item{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:60px;padding:9px 11px;background:#fff;border:1px solid var(--border);border-radius:11px}.add-round-info{display:grid;gap:4px;min-width:0}.add-round-info strong{font-size:14px;line-height:1.35;color:var(--green);overflow-wrap:anywhere}.add-round-info span{font-size:13px;font-weight:700;color:#a34f37}.add-round-controls{display:flex;align-items:center;gap:8px;flex:0 0 auto}.add-round-controls button{width:38px;height:38px;border:0;border-radius:50%;background:var(--green);color:#fff;font-size:22px}.add-round-controls button:disabled{opacity:.35}.add-round-controls output{min-width:18px;text-align:center;font-weight:700;color:var(--green)}.add-round-empty{padding:20px;text-align:center;color:var(--muted)}.add-round-footer{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:11px;margin-top:5px;border-top:1px solid var(--border)}.add-round-footer strong{grid-column:1/-1;color:var(--green);font-size:16px}.add-round-footer button{min-height:44px;border:1px solid var(--border);border-radius:10px;background:#fff;color:var(--green);font-weight:700;padding:8px}.add-round-footer #addRoundConfirm{background:var(--green);border-color:var(--green);color:#fff}.add-round-footer #addRoundConfirm:disabled{opacity:.4}@media(max-width:420px){.add-round-dialog{padding:11px}.add-round-item{padding:8px;gap:6px}.add-round-info strong{font-size:13px}.add-round-controls{gap:5px}.add-round-controls button{width:36px;height:36px}}
 </style>
 <script id="add-round-modal-events">
 document.getElementById("addRoundSearch").addEventListener("input", renderAddRoundProducts);
@@ -5175,6 +5179,7 @@ document.getElementById("addRoundProducts").addEventListener("click", event => {
 document.getElementById("addRoundClose").addEventListener("click", closeAddRoundModal);
 document.getElementById("addRoundCancel").addEventListener("click", closeAddRoundModal);
 document.getElementById("addRoundConfirm").addEventListener("click", confirmAddRound);
+document.addEventListener("keydown", event => { if (event.key === "Escape" && !document.getElementById("addRoundModal").classList.contains("hidden")) closeAddRoundModal(); });
 document.getElementById("addRoundModal").addEventListener("click", event => { if (event.target.id === "addRoundModal") closeAddRoundModal(); });
 </script>
 </body>
