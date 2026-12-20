@@ -1209,6 +1209,120 @@ body.dark-mode .section-title,body.dark-mode h2,body.dark-mode h3,body.dark-mode
 .report-fill{height:100%;background:#477b58;border-radius:10px}
 @media(max-width:560px){.inventory-row{grid-template-columns:1fr 1fr}.inventory-row strong{grid-column:1/-1}.recipe-row{grid-template-columns:1fr 1fr}.recipe-row button{grid-column:1/-1}}
 </style>
+
+<style id="zapotal-interface-polish-2026">
+/* Pulido general: legibilidad, accesibilidad y uso táctil */
+:root {
+  --zap-focus: #c49a55;
+}
+html { scroll-padding-top: 112px; }
+body { -webkit-text-size-adjust: 100%; }
+button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, a:focus-visible, input:focus-visible,
+select:focus-visible, textarea:focus-visible, summary:focus-visible {
+  outline: 3px solid var(--zap-focus);
+  outline-offset: 3px;
+}
+button { touch-action: manipulation; }
+.header {
+  padding-top: max(18px, env(safe-area-inset-top));
+  border-bottom: 3px solid var(--gold);
+}
+.header-btn, .category-btn, .add-btn, .note-chip, .staff-tab,
+.stock-row button, .quantity-control button, .primary-btn {
+  min-height: 42px;
+}
+.container { scroll-margin-top: 100px; }
+.hero, .cart-card, .staff-panel, .login-card, .admin-card {
+  scroll-margin-top: 105px;
+}
+.section-title { line-height: 1.2; }
+.section-subtitle { line-height: 1.65; }
+.categories {
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  padding-bottom: 12px;
+}
+.categories::-webkit-scrollbar { display: none; }
+.category-btn { white-space: nowrap; }
+.menu-search-wrap input {
+  min-height: 50px !important;
+  box-shadow: 0 3px 12px rgba(20,35,25,.055);
+}
+.menu-search-wrap input:focus {
+  border-color: var(--green) !important;
+  box-shadow: 0 0 0 3px rgba(24,59,43,.12);
+}
+.menu-grid { align-items: stretch; }
+.product-card {
+  min-width: 0;
+  transition: transform .16s ease, box-shadow .16s ease;
+}
+.product-card:active { transform: scale(.99); }
+.product-content { min-width: 0; }
+.product-name { overflow-wrap: anywhere; }
+.product-description { font-size: 12px; }
+.product-price { white-space: nowrap; }
+.add-btn { padding: 10px 14px; }
+.cart-card { scroll-margin-top: 110px; }
+.cart-item { align-items: center; gap: 10px; }
+.cart-item-info { min-width: 0; }
+.cart-item-name { line-height: 1.4; overflow-wrap: anywhere; }
+.quantity-control { flex-shrink: 0; gap: 8px; }
+.quantity-control button {
+  width: 36px;
+  height: 36px;
+  font-size: 17px;
+}
+.cart-note, .input-field, textarea, select {
+  line-height: 1.45;
+}
+.primary-btn { min-height: 48px; }
+.stock-manager summary::-webkit-details-marker { display: none; }
+.stock-manager details[open] .stock-disclosure-icon { transform: rotate(45deg); }
+.stock-disclosure-icon { transition: transform .18s ease; }
+.stock-manager summary { min-height: 44px; }
+.staff-tabs { overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
+.staff-tabs::-webkit-scrollbar { display: none; }
+.staff-tab { flex: 0 0 auto; white-space: nowrap; }
+.order-card, .stock-row, .staff-reports, .daily-menu-editor {
+  overflow-wrap: anywhere;
+}
+.order-actions button, .stock-row button { min-height: 42px; }
+#backToMenuSearchBtn { min-height: 38px; }
+@media (max-width: 640px) {
+  .header { padding-left: 14px; padding-right: 14px; }
+  .brand-name { font-size: 21px; }
+  .brand-tagline { font-size: 10px; letter-spacing: 1.6px; }
+  .container { width: min(100% - 24px, 1100px); margin-top: 18px; }
+  .hero { padding: 23px 18px; }
+  .cart-card, .staff-panel { padding: 16px; }
+  .menu-grid { gap: 10px; }
+  .product-content { padding: 12px 10px; }
+  .product-name { font-size: 15px; }
+  .product-description { font-size: 11px; }
+  .product-bottom { align-items: flex-start; flex-direction: column; }
+  .add-btn { width: 100%; padding: 10px 8px; }
+  .cart-item { flex-wrap: wrap; }
+  .quantity-control { margin-left: auto; }
+  .staff-tabs { position: sticky; top: 0; z-index: 5; background: var(--cream); padding: 8px 0; }
+}
+@media (max-width: 360px) {
+  .menu-grid { grid-template-columns: 1fr; }
+  .product-bottom { flex-direction: row; align-items: center; }
+  .add-btn { width: auto; }
+  .header-actions { gap: 6px; }
+  .header-btn { padding: 8px 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+</style>
 </head>
 
 <body>
