@@ -3631,35 +3631,40 @@ function closeAddRoundModal() {
 function renderAddRoundProducts() {
   const container = document.getElementById("addRoundProducts");
   const raw = document.getElementById("addRoundSearch").value.trim().toLocaleLowerCase("es");
-  const normalize = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("es");
+  const normalize = value => String(value || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLocaleLowerCase("es");
   const query = normalize(raw);
   const visible = addRoundCatalog.filter(p => normalize(p.nombre).includes(query) || normalize(p.categoria).includes(query));
   container.innerHTML = visible.length ? visible.map(p => {
-    const quantity = addRoundQuantities.get(p._roundKey)?.quantity || 0;
+    const entry = addRoundQuantities.get(p._roundKey);
+    const quantity = entry?.quantity || 0;
     const price = Number(p.precioVariable ? precioPanActual : p.precio) || 0;
     const needsMeat = productosConEleccionDeCarne.has(p.id);
-    const selectedMeat = addRoundQuantities.get(p._roundKey)?.carne?.id || carnesDisponibles[0]?.id || "";
-    const meatSelector = needsMeat && quantity > 0 ? `<label class="add-round-meat-label">Elige la carne<select data-round-meat="${escapeHtml(p._roundKey)}">${carnesDisponibles.map(c => `<option value="${escapeHtml(c.id)}" ${c.id === selectedMeat ? "selected" : ""}>${escapeHtml(c.es)}${c.id === "arrachera" ? " (+$30)" : ""}</option>`).join("")}</select></label>` : "";
-    return `<article class="add-round-item"><div class="add-round-info"><strong>${escapeHtml(p.nombre)}</strong><span>${money(price)}</span>${meatSelector}</div><div class="add-round-controls"><button type="button" data-round-minus="${escapeHtml(p._roundKey)}" aria-label="Restar ${escapeHtml(p.nombre)}" ${quantity === 0 ? "disabled" : ""}>−</button><output>${quantity}</output><button type="button" data-round-plus="${escapeHtml(p._roundKey)}" aria-label="Agregar ${escapeHtml(p.nombre)}">+</button></div></article>`;
-  }).join("") : `<p class="add-round-empty">No encontramos productos disponibles.</p>`;
+    const chosen = entry?.carnes || (entry?.carne ? [entry.carne] : [carnesDisponibles[0]]);
+    const meatSelector = needsMeat && quantity > 0 ? (p.id === "alambre-combinado"
+      ? '<fieldset class="add-round-meat-label"><legend>Elige de 1 a 3 carnes</legend>' + carnesDisponibles.map(c => '<label style="display:flex;align-items:center;gap:7px;padding:5px 0"><input type="checkbox" data-round-meat-multi="' + escapeHtml(p._roundKey) + '" value="' + escapeHtml(c.id) + '" ' + (chosen.some(x => x.id === c.id) ? "checked" : "") + '>' + escapeHtml(c.es) + '</label>').join("") + '<small>1 carne $130 · 2 carnes $150 · 3 carnes $170</small></fieldset>'
+      : '<label class="add-round-meat-label">Elige la carne<select data-round-meat="' + escapeHtml(p._roundKey) + '">' + carnesDisponibles.map(c => '<option value="' + escapeHtml(c.id) + '" ' + (c.id === chosen[0]?.id ? "selected" : "") + '>' + escapeHtml(c.es) + (c.id === "arrachera" ? " (+$30)" : "") + '</option>').join("") + '</select></label>') : "";
+    const itemPrice = needsMeat && quantity > 0 ? calcularPrecioConCarnes(p, chosen) : price;
+    return '<article class="add-round-item"><div class="add-round-info"><strong>' + escapeHtml(p.nombre) + '</strong><span>' + money(itemPrice) + '</span>' + meatSelector + '</div><div class="add-round-controls"><button type="button" data-round-minus="' + escapeHtml(p._roundKey) + '" aria-label="Restar ' + escapeHtml(p.nombre) + '" ' + (quantity === 0 ? "disabled" : "") + '>−</button><output>' + quantity + '</output><button type="button" data-round-plus="' + escapeHtml(p._roundKey) + '" aria-label="Agregar ' + escapeHtml(p.nombre) + '">+</button></div></article>';
+  }).join("") : '<p class="add-round-empty">No encontramos productos disponibles.</p>';
   let units = 0, total = 0;
-  addRoundQuantities.forEach(({ quantity, product, carne }) => { units += quantity; total += quantity * ((Number(product.precioVariable ? precioPanActual : product.precio) || 0) + (carne?.id === "arrachera" ? 30 : 0)); });
+  addRoundQuantities.forEach(({ quantity, product, carne, carnes }) => { const picks = carnes || (carne ? [carne] : []); units += quantity; total += quantity * (productosConEleccionDeCarne.has(product.id) ? calcularPrecioConCarnes(product, picks) : (Number(product.precioVariable ? precioPanActual : product.precio) || 0)); });
   document.getElementById("addRoundSummary").textContent = units + (units === 1 ? " unidad" : " unidades") + " · " + money(total);
   document.getElementById("addRoundConfirm").disabled = units === 0;
 }
-
 async function confirmAddRound() {
   const button = document.getElementById("addRoundConfirm");
   const pedido = pedidos.find(p => p.id === addRoundOrderId);
   if (!pedido) { showToast("No encontramos la comanda. Cierra y vuelve a abrir el selector."); return; }
   const selected = [];
   for (const entry of addRoundQuantities.values()) {
-    const product = entry?.product, quantity = Number(entry?.quantity) || 0, carne = entry?.carne || null;
+    const product = entry?.product, quantity = Number(entry?.quantity) || 0;
+    const carnes = product?.id === "alambre-combinado" ? (entry?.carnes || []) : (entry?.carne ? [entry.carne] : []);
     if (!product || quantity < 1) continue;
-    if (productosConEleccionDeCarne.has(product.id) && !carne) { showToast("Selecciona la carne de " + product.nombre + "."); return; }
-    const extraCarne = carne?.id === "arrachera" ? 30 : 0;
+    if (productosConEleccionDeCarne.has(product.id) && !carnes.length) { showToast("Selecciona la carne de " + product.nombre + "."); return; }
+    if (product.id === "alambre-combinado" && carnes.length > 3) { showToast("Puedes elegir máximo 3 carnes."); return; }
     const basePrice = Number(product.precioVariable ? precioPanActual : product.precio) || 0;
-    selected.push({ id: product.id, nombre: product.nombre, nombreEn: product.nombreEn || product.nombre, precio: basePrice + extraCarne, cantidad: quantity, tipo: product.tipo || "comida", categoria: product.categoria || null, precioVariable: product.precioVariable === true, carne: carne?.es || null, carneEn: carne?.en || null, personalizacion: "" });
+    const precio = productosConEleccionDeCarne.has(product.id) ? calcularPrecioConCarnes(product, carnes) : basePrice;
+    selected.push({ id: product.id, nombre: product.nombre, nombreEn: product.nombreEn || product.nombre, precio, cantidad: quantity, tipo: product.tipo || "comida", categoria: product.categoria || null, precioVariable: product.precioVariable === true, carne: carnes.map(c => c.es).join(" + ") || null, carneEn: carnes.map(c => c.en).join(" + ") || null, carnes: carnes.map(c => ({ id: c.id, es: c.es, en: c.en })), personalizacion: "" });
   }
   if (!selected.length) { showToast("Selecciona al menos un producto."); return; }
   const newItems = [...(pedido.items || []), ...selected];
@@ -3672,10 +3677,8 @@ async function confirmAddRound() {
     await ordenesRef.doc(addRoundOrderId).update({ items: newItems, total, numeroRonda: round, itemsRondaActiva: selected, rondas: firebase.firestore.FieldValue.arrayUnion({ numero: round, items: selected, fecha: new Date().toISOString() }), itemsEntregados: [], estado: "pendiente", entregado: false, fechaUltimaRonda: firebase.firestore.FieldValue.serverTimestamp(), estadoCocina: hasFood ? "pendiente" : null, estadoBarra: hasDrink ? "pendiente" : null, historialAuditoria: firebase.firestore.FieldValue.arrayUnion({ accion: "productos_adicionales", detalle: "Ronda " + round + ": " + selected.map(item => item.cantidad + "× " + item.nombre + (item.carne ? " (" + item.carne + ")" : "")).join("; ") + " · " + money(selected.reduce((sum, item) => sum + item.precio * item.cantidad, 0)), usuario: staffUser?.email || staffUser?.uid || "sin-identificar", uid: staffUser?.uid || null, fecha: new Date().toISOString() }) });
     closeAddRoundModal();
     showToast("Ronda " + round + " enviada a preparación (" + selected.length + " productos).");
-  } catch (error) {
-    console.error("Error al agregar ronda:", error);
-    showToast("No se pudo guardar la ronda: " + (error?.message || "revisa la conexión y permisos de Firestore"));
-  } finally { button.disabled = false; button.textContent = "Agregar a comanda"; }
+  } catch (error) { console.error("Error al agregar ronda:", error); showToast("No se pudo guardar la ronda: " + (error?.message || "revisa la conexión y permisos de Firestore")); }
+  finally { button.disabled = false; button.textContent = "Agregar a comanda"; }
 }
 async function cobrarCuenta(id) {
   const pedido=pedidos.find(p=>p.id===id); if(!pedido)return;
@@ -5315,8 +5318,37 @@ body.modal-open{overflow:hidden}.add-round-overlay{position:fixed;inset:0;z-inde
 </style>
 <script id="add-round-modal-events">
 document.getElementById("addRoundSearch").addEventListener("input", renderAddRoundProducts);
-document.getElementById("addRoundProducts").addEventListener("click", event => { const button = event.target.closest("[data-round-plus],[data-round-minus]"); if (!button) return; const key = button.dataset.roundPlus || button.dataset.roundMinus; const product = addRoundCatalog.find(p => p._roundKey === key); if (!product) return; const current = addRoundQuantities.get(key) || { product, quantity: 0, carne: productosConEleccionDeCarne.has(product.id) ? carnesDisponibles[0] : null }; const next = current.quantity + (button.hasAttribute("data-round-plus") ? 1 : -1); if (next <= 0) addRoundQuantities.delete(key); else addRoundQuantities.set(key, { ...current, quantity: Math.min(50, next) }); renderAddRoundProducts(); });
-document.getElementById("addRoundProducts").addEventListener("change", event => { const select = event.target.closest("[data-round-meat]"); if (!select) return; const key = select.dataset.roundMeat, current = addRoundQuantities.get(key); if (!current) return; const meat = carnesDisponibles.find(c => c.id === select.value); if (meat) addRoundQuantities.set(key, { ...current, carne: meat }); renderAddRoundProducts(); });
+document.getElementById("addRoundProducts").addEventListener("click", event => {
+  const button = event.target.closest("[data-round-plus],[data-round-minus]");
+  if (!button) return;
+  const key = button.dataset.roundPlus || button.dataset.roundMinus;
+  const product = addRoundCatalog.find(p => p._roundKey === key);
+  if (!product) return;
+  const current = addRoundQuantities.get(key) || { product, quantity: 0, carne: productosConEleccionDeCarne.has(product.id) && product.id !== "alambre-combinado" ? carnesDisponibles[0] : null, carnes: product.id === "alambre-combinado" ? [carnesDisponibles[0]] : [] };
+  const next = current.quantity + (button.hasAttribute("data-round-plus") ? 1 : -1);
+  if (next <= 0) addRoundQuantities.delete(key); else addRoundQuantities.set(key, { ...current, quantity: Math.min(50, next) });
+  renderAddRoundProducts();
+});
+document.getElementById("addRoundProducts").addEventListener("change", event => {
+  const multi = event.target.closest("[data-round-meat-multi]");
+  if (multi) {
+    const key = multi.dataset.roundMeatMulti, current = addRoundQuantities.get(key);
+    if (!current) return;
+    const checked = [...document.querySelectorAll('[data-round-meat-multi="' + CSS.escape(key) + '"]:checked')];
+    if (checked.length > 3) { multi.checked = false; showToast("Puedes elegir máximo 3 carnes."); return; }
+    const carnes = checked.map(input => carnesDisponibles.find(c => c.id === input.value)).filter(Boolean);
+    addRoundQuantities.set(key, { ...current, carnes });
+    renderAddRoundProducts();
+    return;
+  }
+  const select = event.target.closest("[data-round-meat]");
+  if (!select) return;
+  const key = select.dataset.roundMeat, current = addRoundQuantities.get(key);
+  if (!current) return;
+  const meat = carnesDisponibles.find(c => c.id === select.value);
+  if (meat) addRoundQuantities.set(key, { ...current, carne: meat });
+  renderAddRoundProducts();
+});
 document.getElementById("addRoundClose").addEventListener("click", closeAddRoundModal);
 document.getElementById("addRoundCancel").addEventListener("click", closeAddRoundModal);
 document.getElementById("addRoundConfirm").addEventListener("click", confirmAddRound);
