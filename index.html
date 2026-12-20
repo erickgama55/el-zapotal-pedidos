@@ -3657,7 +3657,7 @@ function renderPedidos() {
   let filtrados = pedidos.filter(p => {
     // El personal de El Zapotal no ve cuentas ya cerradas y pagadas.
     // La comanda permanece en Firestore y el panel administrativo conserva el historial completo.
-    if (ocultarPagadasCerradas && p.cuentaEstado === "cerrada" && p.pago?.metodo) return false;
+    if (ocultarPagadasCerradas && (p.cuentaEstado === "cerrada" || !!p.pago?.metodo)) return false;
 
     if (p.estado === "cancelado" && vista !== "all") return false;
     if (p.estado === "cancelado" && vista === "all") return true;
