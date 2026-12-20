@@ -39,7 +39,7 @@ service cloud.firestore {
     // El menú, precios y disponibilidad se muestran públicamente.
     match /configuracion/{configId} {
       allow read: if true;
-      allow write: if isAdmin() || (configId == 'menuDelDia' && canEditDailyMenu());
+      allow write: if isAdmin() || (configId in ['menuDelDia', 'precioPan'] && canEditDailyMenu());
     }
 
     // Inventario, recetas y caja quedan reservados a administración.
