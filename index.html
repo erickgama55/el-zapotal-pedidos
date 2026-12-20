@@ -3167,7 +3167,8 @@ const productosConEleccionDeCarne = new Set([
   "enmiltomatadas-carne",
   "enfrijoladas-carne",
   "tlayuda-carne",
-  "alambre-una-carne"
+  "alambre-una-carne",
+  "alambre-combinado"
 ]);
 
 let productoPendienteCarne = null;
@@ -3185,36 +3186,22 @@ function solicitarPersonalizacion(producto) {
   return removidos.length?`Sin ${removidos.join(", ")}`:"Con todo: "+ingredientes.join(", ");
 }
 
+function calcularPrecioConCarnes(producto, carnes = []) {
+  const base = Number(producto.precioVariable ? precioPanActual : producto.precio) || 0;
+  if (producto.id === "alambre-combinado") return base - 20 + Math.max(1, carnes.length) * 20;
+  return base + (carnes.some(c => c.id === "arrachera") ? 30 : 0);
+}
 function agregarProductoAlCarrito(producto, carne = null, personalizacion = "") {
-  const extraCarne = carne?.id === "arrachera" ? 30 : 0;
-  const precioBase = producto.precioVariable ? precioPanActual : producto.precio;
-  const precioFinal = precioBase + extraCarne;
-
-  const lineId = `${producto.id}${carne ? `__${carne.id}` : ""}__${String(personalizacion||"").replace(/[^a-z0-9]/gi,"-")}`;
+  const seleccionadas = Array.isArray(carne) ? carne : (carne ? [carne] : []);
+  const precioFinal = calcularPrecioConCarnes(producto, seleccionadas);
+  const carneTexto = seleccionadas.map(c => c.es).join(" + ");
+  const carneTextoEn = seleccionadas.map(c => c.en).join(" + ");
+  const lineId = producto.id + (seleccionadas.length ? "__" + seleccionadas.map(c => c.id).join("-") : "") + "__" + String(personalizacion || "").replace(/[^a-z0-9]/gi, "-");
   const existente = carrito.find(item => item.lineId === lineId);
-
-  if (existente) {
-    existente.cantidad += 1;
-  } else {
-    carrito.push({
-      lineId,
-      id: producto.id,
-      nombre: producto.nombre,
-      nombreEn: producto.nombreEn,
-      precio: precioFinal,
-      tipo: producto.tipo,
-      categoria: producto.categoria,
-      precioVariable: producto.precioVariable === true,
-      carne: carne ? carne.es : null,
-      carneEn: carne ? carne.en : null,
-      personalizacion: personalizacion || "",
-      cantidad: 1
-    });
-  }
-
+  if (existente) existente.cantidad += 1;
+  else carrito.push({ lineId, id: producto.id, nombre: producto.nombre, nombreEn: producto.nombreEn, precio: precioFinal, tipo: producto.tipo, categoria: producto.categoria, precioVariable: producto.precioVariable === true, carne: carneTexto || null, carneEn: carneTextoEn || null, carnes: seleccionadas.map(c => ({ id: c.id, es: c.es, en: c.en })), personalizacion: personalizacion || "", cantidad: 1 });
   renderCarrito();
 }
-
 function changeQty(lineId, cantidad) {
   const existente = carrito.find(item => item.lineId === lineId);
   if (!existente) return;
@@ -3230,34 +3217,15 @@ function changeQty(lineId, cantidad) {
 
 function abrirSelectorCarne(producto) {
   productoPendienteCarne = producto;
-
-  document.getElementById("meatModalTitle").textContent =
-    lang === "es" ? "Elige tu carne" : "Choose your meat";
-
-  document.getElementById("meatModalDescription").textContent =
-    lang === "es"
-      ? producto.nombre + ": selecciona una opción."
-      : (producto.nombreEn || producto.nombre) + ": choose one option.";
-
-  document.getElementById("meatOptions").innerHTML = carnesDisponibles.map((carne, index) => `
-    <label class="meat-option">
-      <input type="radio" name="meatChoice" value="${carne.id}" ${index === 0 ? "checked" : ""}>
-      <span>
-  ${lang === "es" ? carne.es : carne.en}
-  ${carne.id === "arrachera" ? " (+$30)" : ""}
-</span>
-    </label>
-  `).join("");
-
-  document.getElementById("cancelMeatBtn").textContent =
-    lang === "es" ? "Cancelar" : "Cancel";
-
-  document.getElementById("confirmMeatBtn").textContent =
-    lang === "es" ? "Agregar al pedido" : "Add to order";
-
+  const combinado = producto.id === "alambre-combinado";
+  document.getElementById("meatModalTitle").textContent = lang === "es" ? "Elige tu carne" : "Choose your meat";
+  document.getElementById("meatModalDescription").textContent = combinado ? "Selecciona de 1 a 3 carnes. Precio: 1 carne $130, 2 carnes $150 o 3 carnes $170." : (lang === "es" ? producto.nombre + ": selecciona una opción." : (producto.nombreEn || producto.nombre) + ": choose one option.");
+  document.getElementById("meatOptions").innerHTML = carnesDisponibles.map((carne, index) => '<label class="meat-option"><input type="' + (combinado ? "checkbox" : "radio") + '" name="' + (combinado ? "meatChoiceMulti" : "meatChoice") + '" value="' + carne.id + '" ' + (index === 0 ? "checked" : "") + '><span>' + (lang === "es" ? carne.es : carne.en) + (!combinado && carne.id === "arrachera" ? " (+$30)" : "") + '</span></label>').join("");
+  if (combinado) document.querySelectorAll('input[name="meatChoiceMulti"]').forEach(input => input.addEventListener("change", () => { const checked = document.querySelectorAll('input[name="meatChoiceMulti"]:checked'); if (checked.length > 3) { input.checked = false; showToast("Puedes elegir máximo 3 carnes."); } }));
+  document.getElementById("cancelMeatBtn").textContent = lang === "es" ? "Cancelar" : "Cancel";
+  document.getElementById("confirmMeatBtn").textContent = lang === "es" ? "Agregar al pedido" : "Add to order";
   document.getElementById("meatModal").classList.remove("hidden");
 }
-
 function cerrarSelectorCarne() {
   document.getElementById("meatModal").classList.add("hidden");
   productoPendienteCarne = null;
@@ -3267,17 +3235,13 @@ document.getElementById("cancelMeatBtn").addEventListener("click", cerrarSelecto
 
 document.getElementById("confirmMeatBtn").addEventListener("click", () => {
   if (!productoPendienteCarne) return;
-
-  const seleccion = document.querySelector('input[name="meatChoice"]:checked');
-  if (!seleccion) {
-    showToast(lang === "es" ? "Selecciona una carne." : "Choose a meat.");
-    return;
-  }
-
-  const carne = carnesDisponibles.find(item => item.id === seleccion.value);
-  agregarProductoAlCarrito(productoPendienteCarne, carne, productoPendienteCarne?._personalizacionPendiente||"");
+  const combinado = productoPendienteCarne.id === "alambre-combinado";
+  const ids = combinado ? [...document.querySelectorAll('input[name="meatChoiceMulti"]:checked')].map(input => input.value) : [document.querySelector('input[name="meatChoice"]:checked')?.value].filter(Boolean);
+  if (!ids.length) { showToast("Selecciona al menos una carne."); return; }
+  if (combinado && ids.length > 3) { showToast("Puedes elegir máximo 3 carnes."); return; }
+  const carnes = ids.map(id => carnesDisponibles.find(item => item.id === id)).filter(Boolean);
+  agregarProductoAlCarrito(productoPendienteCarne, combinado ? carnes : carnes[0], productoPendienteCarne?._personalizacionPendiente||"");
   cerrarSelectorCarne();
-
   showToast(lang === "es" ? "Producto agregado" : "Product added");
 });
 
