@@ -5784,6 +5784,109 @@ body.modal-open{overflow:hidden}.add-round-overlay{position:fixed;inset:0;z-inde
 .meat-confirm:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.25);transform:none;box-shadow:none}
 @media(max-width:420px){.meat-modal{padding:10px}.meat-modal-card{padding:18px 15px;border-radius:19px}.meat-option{min-height:50px;padding:11px 12px}.meat-modal-actions{grid-template-columns:.82fr 1.18fr;gap:8px}.meat-modal-actions button{font-size:12px;padding-inline:8px}}
 @media(prefers-reduced-motion:reduce){.meat-modal-card{animation:none}}
+
+/* FASE 3B · EDITOR DE COMANDAS Y CONSISTENCIA DE MODALES */
+#adminOrderEditor{
+  z-index:10040!important;
+  display:flex;
+  align-items:flex-start;
+  justify-content:center;
+  padding:clamp(10px,3vw,24px)!important;
+  background:rgba(8,20,13,.74)!important;
+  backdrop-filter:blur(5px);
+  -webkit-backdrop-filter:blur(5px);
+  overscroll-behavior:contain;
+}
+#adminOrderEditor.hidden{display:none!important}
+#adminOrderEditor>section{
+  width:min(100%,760px);
+  max-height:calc(100vh - 32px);
+  max-height:calc(100dvh - 32px);
+  margin:0!important;
+  padding:clamp(15px,3vw,24px)!important;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  border:1px solid rgba(214,166,75,.68);
+  border-radius:21px!important;
+  background:linear-gradient(155deg,#fffefa,#fffdf8)!important;
+  box-shadow:0 24px 75px rgba(0,0,0,.30),0 4px 0 rgba(16,39,29,.08)!important;
+  animation:adminEditorIn .22s ease-out;
+}
+@keyframes adminEditorIn{from{opacity:0;transform:translateY(12px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+#adminOrderEditor>section>div:first-child{
+  position:sticky;
+  top:-1px;
+  z-index:3;
+  margin:-2px -2px 0;
+  padding:2px 2px 13px;
+  background:linear-gradient(180deg,#fffefa 88%,rgba(255,254,250,.94));
+  border-bottom:1px solid rgba(199,161,92,.22);
+}
+#adminOrderEditor #adminEditorTitle{font-family:Georgia,serif;font-size:clamp(21px,4vw,26px);line-height:1.2}
+#adminOrderEditor #adminEditorSubtitle{line-height:1.45}
+#adminOrderEditor #closeAdminEditor{
+  flex:0 0 auto;
+  min-height:40px;
+  border-radius:11px!important;
+  background:#f5f0e5;
+  font-weight:700;
+}
+#adminEditorItems{gap:11px!important}
+#adminEditorItems>*{
+  min-width:0;
+  border:1px solid var(--border);
+  border-radius:13px;
+  background:#fff;
+  padding:12px;
+}
+#adminOrderEditor #addAdminEditorItem{
+  min-height:45px;
+  border-radius:12px!important;
+  background:#f5f0e5;
+  font-weight:750;
+}
+#adminOrderEditor #adminEditorNote{
+  display:block;
+  min-height:92px;
+  border-radius:12px;
+  line-height:1.5;
+}
+#adminOrderEditor>section>div:nth-last-of-type(1){
+  position:sticky;
+  bottom:-1px;
+  z-index:3;
+  padding:13px 0 2px;
+  background:linear-gradient(180deg,rgba(255,253,248,.92),#fffdf8 18%);
+}
+#adminOrderEditor #adminEditorTotal{font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+#adminOrderEditor #cancelAdminEditor,
+#adminOrderEditor #saveAdminEditor{min-height:46px;border-radius:12px!important}
+#adminOrderEditor #saveAdminEditor{box-shadow:0 3px 0 #0d2118,0 6px 12px rgba(16,39,29,.13)}
+#adminOrderEditor button:focus-visible,
+#adminOrderEditor input:focus-visible,
+#adminOrderEditor select:focus-visible,
+#adminOrderEditor textarea:focus-visible,
+.add-round-dialog button:focus-visible,
+.add-round-dialog input:focus-visible,
+.add-round-dialog select:focus-visible{
+  outline:3px solid rgba(214,166,75,.55);
+  outline-offset:2px;
+}
+@media(max-width:520px){
+  #adminOrderEditor{padding:8px!important;align-items:flex-end}
+  #adminOrderEditor>section{
+    max-height:calc(100vh - 16px);
+    max-height:calc(100dvh - 16px);
+    border-radius:19px 19px 13px 13px!important;
+    padding:15px 13px!important;
+  }
+  #adminOrderEditor>section>div:first-child{gap:8px!important}
+  #adminOrderEditor #closeAdminEditor{padding:8px 10px!important;font-size:11px}
+  #adminOrderEditor>section>div:nth-last-of-type(1){align-items:stretch!important}
+  #adminOrderEditor>section>div:nth-last-of-type(1)>div:last-child{width:100%;display:grid!important;grid-template-columns:.8fr 1.2fr}
+  #adminOrderEditor #cancelAdminEditor,#adminOrderEditor #saveAdminEditor{width:100%!important;padding:11px 9px!important;font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){#adminOrderEditor>section{animation:none}}
 </style>
 <script id="add-round-modal-events">
 document.getElementById("addRoundSearch").addEventListener("input", renderAddRoundProducts);
