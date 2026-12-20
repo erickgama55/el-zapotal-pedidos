@@ -2139,6 +2139,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
     <h2 id="meatModalTitle">Elige tu carne</h2>
     <p id="meatModalDescription">Selecciona una opción para continuar.</p>
     <div id="meatOptions" class="meat-options"></div>
+    <div id="meatPriceSummary" class="meat-price-summary hidden" aria-live="polite">
+      <div><span id="meatSelectionCount">1 carne seleccionada</span><small id="meatPriceHint">Precio según número de carnes</small></div>
+      <strong id="meatSelectionPrice">$130</strong>
+    </div>
     <div class="meat-modal-actions">
       <button type="button" class="meat-cancel" id="cancelMeatBtn">Cancelar</button>
       <button type="button" class="meat-confirm" id="confirmMeatBtn">Agregar al pedido</button>
@@ -3438,13 +3442,35 @@ function abrirSelectorCarne(producto) {
   productoPendienteCarne = producto;
   const combinado = producto.id === "alambre-combinado";
   document.getElementById("meatModalTitle").textContent = lang === "es" ? "Elige tu carne" : "Choose your meat";
-  document.getElementById("meatModalDescription").textContent = combinado ? "Selecciona de 1 a 3 carnes. Precio: 1 carne $130, 2 carnes $150 o 3 carnes $170." : (lang === "es" ? producto.nombre + ": selecciona una opción." : (producto.nombreEn || producto.nombre) + ": choose one option.");
+  document.getElementById("meatModalDescription").textContent = combinado ? "Elige hasta 3 carnes diferentes. El precio se actualiza automáticamente." : (lang === "es" ? producto.nombre + ": selecciona una opción." : (producto.nombreEn || producto.nombre) + ": choose one option.");
+  document.getElementById("meatPriceSummary").classList.toggle("hidden", !combinado);
   document.getElementById("meatOptions").innerHTML = carnesDisponibles.map((carne, index) => '<label class="meat-option"><input type="' + (combinado ? "checkbox" : "radio") + '" name="' + (combinado ? "meatChoiceMulti" : "meatChoice") + '" value="' + carne.id + '" ' + (index === 0 ? "checked" : "") + '><span>' + (lang === "es" ? carne.es : carne.en) + (!combinado && carne.id === "arrachera" ? " (+$30)" : "") + '</span></label>').join("");
-  if (combinado) document.querySelectorAll('input[name="meatChoiceMulti"]').forEach(input => input.addEventListener("change", () => { const checked = document.querySelectorAll('input[name="meatChoiceMulti"]:checked'); if (checked.length > 3) { input.checked = false; showToast("Puedes elegir máximo 3 carnes."); } }));
+  if (combinado) {
+    document.querySelectorAll('input[name="meatChoiceMulti"]').forEach(input => input.addEventListener("change", () => {
+      const checked = document.querySelectorAll('input[name="meatChoiceMulti"]:checked');
+      if (checked.length > 3) { input.checked = false; showToast("Puedes elegir máximo 3 carnes."); }
+      actualizarResumenPrecioAlambre();
+    }));
+    actualizarResumenPrecioAlambre();
+  }
   document.getElementById("cancelMeatBtn").textContent = lang === "es" ? "Cancelar" : "Cancel";
   document.getElementById("confirmMeatBtn").textContent = lang === "es" ? "Agregar al pedido" : "Add to order";
   document.getElementById("meatModal").classList.remove("hidden");
 }
+function actualizarResumenPrecioAlambre() {
+  const seleccionadas = document.querySelectorAll('input[name="meatChoiceMulti"]:checked').length;
+  const precios = { 1: 130, 2: 150, 3: 170 };
+  const precio = precios[seleccionadas] || 0;
+  const count = document.getElementById("meatSelectionCount");
+  const hint = document.getElementById("meatPriceHint");
+  const amount = document.getElementById("meatSelectionPrice");
+  const confirm = document.getElementById("confirmMeatBtn");
+  if (count) count.textContent = seleccionadas + (seleccionadas === 1 ? " carne seleccionada" : " carnes seleccionadas");
+  if (hint) hint.textContent = seleccionadas ? "Precio final del alambre combinado" : "Selecciona al menos una carne";
+  if (amount) amount.textContent = seleccionadas ? money(precio) : "—";
+  if (confirm) confirm.disabled = seleccionadas === 0;
+}
+
 function cerrarSelectorCarne() {
   document.getElementById("meatModal").classList.add("hidden");
   productoPendienteCarne = null;
@@ -5736,6 +5762,28 @@ body.modal-open{overflow:hidden}.add-round-overlay{position:fixed;inset:0;z-inde
   #cartItems .quantity-control button{width:33px;height:33px}
 }
 
+
+/* FASE 3 · SELECTOR DE CARNES Y VENTANAS EMERGENTES */
+.meat-modal{z-index:10060;padding:clamp(12px,4vw,22px);background:rgba(10,22,15,.72);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);align-items:center;overflow-y:auto}
+.meat-modal-card{width:min(100%,460px);max-height:min(88vh,760px);max-height:min(88dvh,760px);overflow-y:auto;overscroll-behavior:contain;padding:clamp(18px,5vw,25px);border:1px solid rgba(214,166,75,.7);border-radius:22px;box-shadow:0 22px 70px rgba(0,0,0,.30),0 4px 0 rgba(16,39,29,.08);animation:meatModalIn .22s ease-out}
+@keyframes meatModalIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.meat-modal-card h2{font-size:clamp(22px,5vw,26px);line-height:1.2;margin-bottom:8px}
+.meat-modal-card>p{font-size:13px;line-height:1.55;margin-bottom:18px}
+.meat-options{gap:9px;margin-bottom:15px}
+.meat-option{min-height:52px;padding:12px 14px;border:1px solid #e4d8c4;border-radius:13px;gap:12px;font-size:14px;font-weight:700;color:var(--green);cursor:pointer;box-shadow:0 2px 0 rgba(120,99,65,.07);transition:background .16s,border-color .16s,transform .16s}
+.meat-option:has(input:checked){border-color:var(--gold);background:#fbf2df;box-shadow:inset 4px 0 0 var(--gold),0 2px 0 rgba(120,99,65,.07)}
+.meat-option input{width:20px;height:20px;flex:0 0 20px;accent-color:var(--green)}
+.meat-price-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 17px;padding:14px 15px;border:1px solid #dfc58e;border-radius:14px;background:linear-gradient(135deg,#fbf3e3,#fffaf0);box-shadow:inset 3px 0 0 var(--gold)}
+.meat-price-summary>div{display:grid;gap:4px;min-width:0}
+.meat-price-summary span{font-size:13px;font-weight:800;color:var(--green)}
+.meat-price-summary small{font-size:11px;color:var(--muted);line-height:1.35}
+.meat-price-summary strong{flex:0 0 auto;color:#a94f35;font-size:clamp(23px,6vw,28px);letter-spacing:-.6px;font-variant-numeric:tabular-nums}
+.meat-modal-actions{display:grid;grid-template-columns:.85fr 1.15fr;gap:10px;position:sticky;bottom:-1px;padding-top:9px;background:linear-gradient(180deg,rgba(255,253,248,0),#fffdf8 22%)}
+.meat-modal-actions button{min-height:48px;border-radius:12px;padding:11px 12px;font-size:13px}
+.meat-cancel{border:1px solid #dfd4c2!important;background:#f1ecdf;color:var(--green)}
+.meat-confirm:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.25);transform:none;box-shadow:none}
+@media(max-width:420px){.meat-modal{padding:10px}.meat-modal-card{padding:18px 15px;border-radius:19px}.meat-option{min-height:50px;padding:11px 12px}.meat-modal-actions{grid-template-columns:.82fr 1.18fr;gap:8px}.meat-modal-actions button{font-size:12px;padding-inline:8px}}
+@media(prefers-reduced-motion:reduce){.meat-modal-card{animation:none}}
 </style>
 <script id="add-round-modal-events">
 document.getElementById("addRoundSearch").addEventListener("input", renderAddRoundProducts);
