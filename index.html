@@ -5651,17 +5651,34 @@ function imprimirComanda(pedido, encabezado="COMANDA", area="all"){
 
   const mesa=String(pedido.mesa||"General").replace(/[^a-z0-9-_]/gi,"-").slice(0,20);
   const fechaArchivo=new Date().toISOString().replace(/[:.]/g,"-").slice(0,19);
-  const blob=pdf.output("blob");
-  const url=URL.createObjectURL(blob);
-  const enlace=document.createElement("a");
-  enlace.href=url;
-  enlace.target="_blank";
-  enlace.rel="noopener";
-  enlace.style.display="none";
-  document.body.appendChild(enlace);
-  enlace.click();
-  enlace.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),60000);
+  const nombreArchivo=`El-Zapotal-${mesa}-${fechaArchivo}.pdf`;
+
+  // Descarga directa: evita abrir una pestaña blob, que Mi Browser y
+  // otros navegadores móviles pueden bloquear como ventana emergente.
+  try{
+    pdf.save(nombreArchivo);
+    if(typeof showToast==="function"){
+      showToast(lang==="en"?"PDF generated. Check your downloads to print it.":"PDF generado. Revisa tus descargas para imprimirlo.");
+    }
+  }catch(error){
+    console.error("No se pudo descargar el PDF:",error);
+    try{
+      const blob=pdf.output("blob");
+      const url=URL.createObjectURL(blob);
+      const enlace=document.createElement("a");
+      enlace.href=url;
+      enlace.download=nombreArchivo;
+      enlace.rel="noopener";
+      enlace.style.display="none";
+      document.body.appendChild(enlace);
+      enlace.click();
+      enlace.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),120000);
+    }catch(fallbackError){
+      console.error("Falló el método alternativo de descarga:",fallbackError);
+      alert("No se pudo generar la descarga. Comprueba los permisos de descargas del navegador e inténtalo de nuevo.");
+    }
+  }
 }
 
 function imprimirPruebaTicket(){
