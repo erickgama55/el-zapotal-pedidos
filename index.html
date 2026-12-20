@@ -3188,7 +3188,7 @@ function solicitarPersonalizacion(producto) {
 
 function calcularPrecioConCarnes(producto, carnes = []) {
   const base = Number(producto.precioVariable ? precioPanActual : producto.precio) || 0;
-  if (producto.id === "alambre-combinado") return base - 20 + Math.max(1, carnes.length) * 20;
+  if (producto.id === "alambre-combinado") return base - 40 + Math.max(1, carnes.length) * 20;
   return base + (carnes.some(c => c.id === "arrachera") ? 30 : 0);
 }
 function agregarProductoAlCarrito(producto, carne = null, personalizacion = "") {
