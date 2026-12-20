@@ -3631,7 +3631,7 @@ function closeAddRoundModal() {
 function renderAddRoundProducts() {
   const container = document.getElementById("addRoundProducts");
   const raw = document.getElementById("addRoundSearch").value.trim().toLocaleLowerCase("es");
-  const normalize = value => String(value || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLocaleLowerCase("es");
+  const normalize = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("es");
   const query = normalize(raw);
   const visible = addRoundCatalog.filter(p => normalize(p.nombre).includes(query) || normalize(p.categoria).includes(query));
   container.innerHTML = visible.length ? visible.map(p => {
