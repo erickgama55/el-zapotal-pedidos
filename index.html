@@ -1323,6 +1323,158 @@ button { touch-action: manipulation; }
   }
 }
 </style>
+
+<style id="zapotal-interface-polish">
+/* EL ZAPOTAL · refinamiento visual integral (solo CSS) */
+:root{
+  --green:#173d2d;
+  --green-dark:#102b20;
+  --green-light:#e8f0e9;
+  --cream:#f6f2e8;
+  --white:#fffefa;
+  --text:#292d27;
+  --muted:#77796f;
+  --border:#e6dcc9;
+  --gold:#c7a15c;
+  --red:#a94438;
+  --shadow:0 12px 32px rgba(31,48,35,.075);
+  --radius:20px;
+  --zap-line:rgba(199,161,92,.42);
+}
+html{scroll-behavior:smooth;scroll-padding-top:100px}
+body{
+  background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.72),transparent 46%),var(--cream);
+  color:var(--text);
+  font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  letter-spacing:.005em;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:rgba(199,161,92,.28);color:var(--green-dark)}
+.header{
+  background:linear-gradient(112deg,#102b20 0%,#173d2d 58%,#214936 100%);
+  border-bottom:1px solid rgba(199,161,92,.8);
+  box-shadow:0 8px 24px rgba(12,32,22,.13);
+  padding-top:16px;padding-bottom:16px;
+  backdrop-filter:saturate(130%) blur(14px);
+}
+.brand-name{letter-spacing:1.7px;text-shadow:0 1px 0 rgba(255,255,255,.08)}
+.brand-tagline{letter-spacing:2.4px;color:#d9c18f}
+.header-btn{
+  min-height:42px;padding:10px 16px;border-color:rgba(255,255,255,.28);
+  transition:background .22s ease,border-color .22s ease,transform .22s ease;
+}
+.header-btn:hover{background:rgba(255,255,255,.12);border-color:rgba(220,192,132,.7);transform:translateY(-1px)}
+.container{margin-top:30px}
+.section-title,.hero h1{letter-spacing:-.025em}
+.section-title{font-weight:650}
+.section-subtitle{font-size:14px;line-height:1.65}
+.hero{
+  position:relative;isolation:isolate;overflow:hidden;
+  background:linear-gradient(135deg,#123425,#1d4934 68%,#254e39);
+  border:1px solid rgba(210,180,119,.5);
+  border-radius:24px;box-shadow:0 16px 38px rgba(20,48,32,.13);
+}
+.hero:after{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.045) 52%,transparent 70%);
+}
+.table-label{border:1px solid rgba(218,190,132,.38);background:rgba(255,255,255,.09)}
+.categories{scrollbar-width:thin;scrollbar-color:rgba(199,161,92,.6) transparent;gap:10px}
+.category-btn{
+  border-color:var(--border);border-radius:999px;padding:11px 17px;
+  box-shadow:0 2px 0 rgba(133,105,59,.08);
+  transition:transform .2s ease,background .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+.category-btn:hover{transform:translateY(-2px);border-color:var(--gold);box-shadow:0 6px 14px rgba(38,57,40,.08)}
+.category-btn.active{box-shadow:0 5px 14px rgba(20,53,36,.16);border-color:#315b42}
+button{
+  transition:transform .18s ease,box-shadow .2s ease,background-color .2s ease,border-color .2s ease,filter .2s ease;
+}
+button:not(:disabled):active{transform:translateY(1px) scale(.985)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{
+  outline:3px solid rgba(199,161,92,.85);outline-offset:3px;
+}
+input,select,textarea{
+  border-color:var(--border);
+  transition:border-color .2s ease,box-shadow .2s ease,background .2s ease;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)!important;box-shadow:0 0 0 4px rgba(199,161,92,.13)}
+/* Superficies y tarjetas */
+.product-card,.menu-card,.order-card,.cart-section,.panel-card,.staff-reports,.stock-manager,.daily-menu-editor{
+  border-color:var(--border);
+  box-shadow:0 3px 0 rgba(130,105,64,.035),0 10px 26px rgba(38,48,34,.045);
+  transition:box-shadow .24s ease,border-color .24s ease,transform .24s ease;
+}
+.product-card:hover,.menu-card:hover{
+  border-color:rgba(199,161,92,.7);
+  box-shadow:0 12px 28px rgba(38,48,34,.09);
+  transform:translateY(-2px);
+}
+.order-card{border-radius:18px;background:var(--white);border-width:1px 1px 1px 4px}
+.order-card.kitchen-warn{border-color:#d8b45f}
+.order-card.kitchen-late{border-color:#c86b5f}
+.order-header{gap:12px}
+.order-items{line-height:1.5}
+.order-items li{padding:7px 0;border-bottom:1px solid rgba(230,220,201,.55)}
+.order-items li:last-child{border-bottom:0}
+.order-status{border:1px solid rgba(23,61,45,.1);font-weight:650;letter-spacing:.01em}
+.order-actions{gap:9px}
+.action-btn,.order-print-btn{
+  border-radius:11px;min-height:42px;font-weight:650;
+  transition:transform .18s ease,box-shadow .2s ease,filter .2s ease;
+}
+.action-btn:hover,.order-print-btn:hover{box-shadow:0 6px 14px rgba(20,45,30,.12);filter:brightness(1.035)}
+/* Campos, búsqueda y carrito */
+#productSearch,#menuSearch,.search-input,.search-box input{
+  border-radius:14px;background:var(--white);border-color:var(--border);
+}
+.cart-section,.cart-container{border-radius:22px;background:var(--white)}
+/* Panel administrativo */
+.staff-panel,.admin-panel,.panel-container{
+  border-color:var(--border);border-radius:22px;
+}
+.staff-tabs{gap:8px}
+.staff-tabs button{border-radius:11px;min-height:42px}
+.stock-row,.inventory-row{border-color:var(--border)}
+/* Modales: capas limpias y transiciones suaves */
+.modal,.modal-content,.add-round-dialog{
+  border:1px solid rgba(199,161,92,.68);
+  box-shadow:0 24px 80px rgba(8,24,15,.28);
+}
+.add-round-overlay{background:rgba(7,20,13,.68);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.add-round-dialog{border-radius:22px;padding:17px}
+.add-round-item{border-color:var(--border);border-radius:13px;transition:border-color .18s ease,box-shadow .18s ease}
+.add-round-item:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px rgba(199,161,92,.12)}
+.add-round-footer{background:linear-gradient(180deg,rgba(246,242,232,0),var(--cream) 20%);padding-bottom:2px}
+.order-round-history{border-color:var(--zap-line);background:#fffdf8;border-radius:13px}
+.order-round-history summary{padding:6px 2px}
+.order-round-entry{border-top-style:solid;border-color:rgba(199,161,92,.28)}
+/* Separadores discretos y superficies de contenido */
+hr{border:0;border-top:1px solid var(--border)}
+.card,.section-card{border-color:var(--border);box-shadow:var(--shadow)}
+/* Entrada sutil de contenido sin animar continuamente */
+@keyframes zapFadeUp{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.order-card,.product-card,.menu-card{animation:zapFadeUp .28s ease both}
+@media(hover:none){.product-card:hover,.menu-card:hover{transform:none;box-shadow:0 3px 0 rgba(130,105,64,.035),0 10px 26px rgba(38,48,34,.045)}}
+@media(max-width:640px){
+  .header{padding:13px 14px}
+  .header-inner{gap:9px}
+  .brand-name{font-size:21px}
+  .brand-tagline{font-size:10px;letter-spacing:1.8px}
+  .header-actions{gap:7px}
+  .header-btn{padding:9px 12px;min-height:40px}
+  .container{width:min(100% - 24px,1100px);margin-top:20px}
+  .hero{padding:24px 19px;border-radius:20px}
+  .section-title{font-size:24px}
+  .category-btn{padding:10px 15px}
+  .order-card{border-radius:16px}
+  .order-header strong{white-space:nowrap}
+  .order-actions>*{min-width:0}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
 </head>
 
 <body>
