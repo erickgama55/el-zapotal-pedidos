@@ -1263,6 +1263,12 @@ body.dark-mode .section-title,body.dark-mode h2,body.dark-mode h3,body.dark-mode
       Selecciona tus platillos y bebidas.
     </p>
 
+    <div style="margin:16px 0 12px">
+      <button type="button" id="goToCartBtn" class="primary-btn" style="width:100%;min-height:48px;display:flex;align-items:center;justify-content:center;gap:9px">
+        <span aria-hidden="true">🛒</span> Ir a mi pedido y editar cantidades
+      </button>
+    </div>
+
     <div class="menu-search-wrap" style="position:relative;margin:18px 0 14px">
       <label for="menuSearch" style="display:block;font-size:13px;font-weight:700;color:var(--green);margin-bottom:7px">Buscar producto</label>
       <input id="menuSearch" type="search" autocomplete="off" placeholder="Escribe el nombre del platillo o bebida…" aria-label="Buscar productos del menú" style="width:100%;min-height:48px;padding:12px 46px 12px 15px;border:1px solid var(--border);border-radius:14px;background:#fff;color:var(--text);font-size:15px;box-shadow:0 3px 12px rgba(0,0,0,.04)">
@@ -2837,6 +2843,12 @@ document.querySelectorAll(".category-btn").forEach(button => {
 
 });
 
+
+document.getElementById("goToCartBtn")?.addEventListener("click", () => {
+  const cart = document.getElementById("cartSection");
+  if (!cart) return;
+  cart.scrollIntoView({ behavior: "smooth", block: "start" });
+});
 
 const menuSearchInput = document.getElementById("menuSearch");
 const clearMenuSearchButton = document.getElementById("clearMenuSearch");
