@@ -3491,7 +3491,7 @@ function agregarProductosCuenta(id) {
   if (pedido.estado !== "entregado" && !todasLasAreasListas(pedido)) return alert("Primero termina y entrega la ronda actual. Después podrás agregar otra ronda.");
   addRoundReturnFocus = document.activeElement;
   addRoundOrderId = id;
-  addRoundCatalog = [...productos, ...productosMenuDia, ...productosPostresDia].filter(p => !productosAgotados[p.id] && !(p.id === "mezcal-ancestral" && mezcalAncestralAgotado()));
+  addRoundCatalog = [...productos, ...productosMenuDia, ...productosPostresDia].filter(p => !productosAgotados[p.id] && !(p.id === "mezcal-ancestral" && mezcalAncestralAgotado())).map((p, index) => ({ ...p, _roundKey: `${p.id || "producto"}__${index}` }));
   addRoundQuantities = new Map();
   document.getElementById("addRoundTitle").textContent = "Agregar productos · Mesa " + (pedido.mesa || "General");
   document.getElementById("addRoundSearch").value = "";
@@ -3518,12 +3518,12 @@ function renderAddRoundProducts() {
   const query = normalize(raw);
   const visible = addRoundCatalog.filter(p => normalize(p.nombre).includes(query) || normalize(p.categoria).includes(query));
   container.innerHTML = visible.length ? visible.map(p => {
-    const quantity = addRoundQuantities.get(p.id) || 0;
+    const quantity = addRoundQuantities.get(p._roundKey)?.cantidad || 0;
     const price = Number(p.precioVariable ? precioPanActual : p.precio) || 0;
-    return `<article class="add-round-item"><div class="add-round-info"><strong>${escapeHtml(p.nombre)}</strong><span>${money(price)}</span></div><div class="add-round-controls"><button type="button" data-round-minus="${escapeHtml(p.id)}" aria-label="Restar ${escapeHtml(p.nombre)}" ${quantity === 0 ? "disabled" : ""}>−</button><output>${quantity}</output><button type="button" data-round-plus="${escapeHtml(p.id)}" aria-label="Agregar ${escapeHtml(p.nombre)}">+</button></div></article>`;
+    return `<article class="add-round-item"><div class="add-round-info"><strong>${escapeHtml(p.nombre)}</strong><span>${money(price)}</span></div><div class="add-round-controls"><button type="button" data-round-minus="${escapeHtml(p._roundKey)}" aria-label="Restar ${escapeHtml(p.nombre)}" ${quantity === 0 ? "disabled" : ""}>−</button><output>${quantity}</output><button type="button" data-round-plus="${escapeHtml(p._roundKey)}" aria-label="Agregar ${escapeHtml(p.nombre)}">+</button></div></article>`;
   }).join("") : `<p class="add-round-empty">No encontramos productos disponibles.</p>`;
   let units = 0, total = 0;
-  addRoundQuantities.forEach((quantity, id) => { const p = addRoundCatalog.find(x => x.id === id); if (p) { units += quantity; total += quantity * (Number(p.precioVariable ? precioPanActual : p.precio) || 0); } });
+  addRoundQuantities.forEach(({ quantity, product }) => { units += quantity; total += quantity * (Number(product.precioVariable ? precioPanActual : product.precio) || 0); });
   document.getElementById("addRoundSummary").textContent = units + (units === 1 ? " unidad" : " unidades") + " · " + money(total);
   document.getElementById("addRoundConfirm").disabled = units === 0;
 }
@@ -3532,12 +3532,12 @@ async function confirmAddRound() {
   const pedido = pedidos.find(p => p.id === addRoundOrderId);
   if (!pedido) return closeAddRoundModal();
   const selected = [];
-  for (const [productId, quantity] of addRoundQuantities.entries()) {
-    const product = addRoundCatalog.find(p => p.id === productId);
+  for (const { product, quantity, carne } of addRoundQuantities.values()) {
     if (!product || quantity < 1) continue;
     const personalization = solicitarPersonalizacion(product);
     if (personalization === null) return;
-    selected.push({ id: product.id, nombre: product.nombre, nombreEn: product.nombreEn || product.nombre, precio: Number(product.precioVariable ? precioPanActual : product.precio) || 0, cantidad: quantity, tipo: product.tipo || "comida", categoria: product.categoria || null, precioVariable: product.precioVariable === true, carne: null, carneEn: null, personalizacion });
+    const extraCarne = carne?.id === "arrachera" ? 30 : 0;
+    selected.push({ id: product.id, nombre: product.nombre, nombreEn: product.nombreEn || product.nombre, precio: (Number(product.precioVariable ? precioPanActual : product.precio) || 0) + extraCarne, cantidad: quantity, tipo: product.tipo || "comida", categoria: product.categoria || null, precioVariable: product.precioVariable === true, carne: carne?.es || null, carneEn: carne?.en || null, personalizacion });
   }
   if (!selected.length) return;
   const newItems = [...(pedido.items || []), ...selected];
@@ -5175,7 +5175,7 @@ body.modal-open{overflow:hidden}.add-round-overlay{position:fixed;inset:0;z-inde
 </style>
 <script id="add-round-modal-events">
 document.getElementById("addRoundSearch").addEventListener("input", renderAddRoundProducts);
-document.getElementById("addRoundProducts").addEventListener("click", event => { const button = event.target.closest("[data-round-plus],[data-round-minus]"); if (!button) return; const id = button.dataset.roundPlus || button.dataset.roundMinus; const next = (addRoundQuantities.get(id) || 0) + (button.hasAttribute("data-round-plus") ? 1 : -1); if (next <= 0) addRoundQuantities.delete(id); else addRoundQuantities.set(id, Math.min(50, next)); renderAddRoundProducts(); });
+document.getElementById("addRoundProducts").addEventListener("click", event => { const button = event.target.closest("[data-round-plus],[data-round-minus]"); if (!button) return; const key = button.dataset.roundPlus || button.dataset.roundMinus; const product = addRoundCatalog.find(p => p._roundKey === key); if (!product) return; const current = addRoundQuantities.get(key) || { product, quantity: 0, carne: null }; const next = current.quantity + (button.hasAttribute("data-round-plus") ? 1 : -1); if (next <= 0) addRoundQuantities.delete(key); else addRoundQuantities.set(key, { ...current, quantity: Math.min(50, next) }); renderAddRoundProducts(); });
 document.getElementById("addRoundClose").addEventListener("click", closeAddRoundModal);
 document.getElementById("addRoundCancel").addEventListener("click", closeAddRoundModal);
 document.getElementById("addRoundConfirm").addEventListener("click", confirmAddRound);
