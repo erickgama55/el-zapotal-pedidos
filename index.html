@@ -1365,6 +1365,10 @@ body.dark-mode .section-title,body.dark-mode h2,body.dark-mode h3,body.dark-mode
       Enviar pedido
     </button>
 
+    <button type="button" id="backToMenuSearchBtn" style="display:block;margin:12px auto 0;padding:9px 16px;min-height:36px;border:1px solid var(--border);border-radius:22px;background:transparent;color:var(--green);font-size:13px;font-weight:600">
+      ↑ Volver al buscador
+    </button>
+
   </section>
 </main>
 
@@ -2843,6 +2847,13 @@ document.querySelectorAll(".category-btn").forEach(button => {
 
 });
 
+
+document.getElementById("backToMenuSearchBtn")?.addEventListener("click", () => {
+  const menu = document.getElementById("menuSection");
+  if (!menu) return;
+  menu.scrollIntoView({ behavior: "smooth", block: "start" });
+  window.setTimeout(() => document.getElementById("menuSearch")?.focus({ preventScroll: true }), 450);
+});
 
 document.getElementById("goToCartBtn")?.addEventListener("click", () => {
   const cart = document.getElementById("cartSection");
