@@ -1487,9 +1487,13 @@ body.dark-mode .section-title,body.dark-mode h2,body.dark-mode h3,body.dark-mode
       <p id="dailyDessertsStatus" style="margin:10px 0 0;font-size:13px;"></p>
     </section>
 
-    <section class="stock-manager">
-      <h3>Disponibilidad de productos</h3>
-      <p>Marca como agotado lo que ya no tengas. El cambio se refleja inmediatamente en el menú de los clientes. Puedes volver a habilitarlo cuando esté disponible.</p>
+    <section class="stock-manager" id="stockManagerSection">
+      <details id="stockManagerDetails">
+        <summary style="cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:20px;font-weight:700;color:var(--green);padding:4px 0">
+          <span>Disponibilidad de productos</span>
+          <span class="stock-disclosure-icon" aria-hidden="true" style="font-size:16px">＋</span>
+        </summary>
+        <p style="margin-top:12px">Marca como agotado lo que ya no tengas. El cambio se refleja inmediatamente en el menú de los clientes. Puedes volver a habilitarlo cuando esté disponible.</p>
       <div class="bread-price-editor" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0;padding:14px;border:1px solid var(--border);border-radius:10px;background:#fff;">
         <div style="flex:1;min-width:180px"><strong>Precio de la pieza de pan</strong><small style="display:block;color:var(--muted);margin-top:4px">Elige el precio disponible hoy. Se actualizará en el menú de los clientes.</small></div>
         <select id="breadPriceSelect" class="input-field" style="width:auto;min-width:110px;margin:0"><option value="10">$10</option><option value="15">$15</option></select>
@@ -1500,6 +1504,7 @@ body.dark-mode .section-title,body.dark-mode h2,body.dark-mode h3,body.dark-mode
         <div class="cart-empty">Cargando productos...</div>
       </div>
       <p id="stockStatus" class="stock-status-note"></p>
+      </details>
     </section>
 
     <section class="staff-reports" style="margin:20px 0;padding:16px;border:1px solid var(--border);border-radius:12px;background:#fbfbf8;">
@@ -4810,6 +4815,11 @@ document.getElementById("adminLogoutBtn").addEventListener("click",()=>auth.sign
 auth.onAuthStateChanged(user => {
   staffUser = user;
   esAdmin = !!user && user.uid === ADMIN_UID;
+  const stockDetails = document.getElementById("stockManagerDetails");
+  if (stockDetails) {
+    // La cuenta operativa mantiene esta sección plegada para liberar espacio.
+    stockDetails.open = !!user && (user.email || "").toLowerCase() !== "elzapotalsae@gmail.com";
+  }
   escucharMenuDelDia();
 escucharPostresDelDia();
   escucharDisponibilidad();
