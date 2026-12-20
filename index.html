@@ -5534,6 +5534,208 @@ function mostrarAuditoriaComanda(id){
 <style id="add-round-modal-css">
 body.modal-open{overflow:hidden}.add-round-overlay{position:fixed;inset:0;z-index:10050;background:rgba(8,20,14,.72);display:flex;align-items:center;justify-content:center;padding:12px}.add-round-overlay.hidden{display:none!important}.add-round-dialog{width:min(100%,620px);max-height:88vh;max-height:88dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--cream,#f5f4ef);color:var(--text,#242820);border:1px solid var(--gold,#c49a55);border-radius:18px;padding:14px;box-shadow:0 20px 70px #0005}.add-round-header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}.add-round-header h2{font-size:19px;color:var(--green);margin-bottom:5px}.add-round-header p{font-size:13px;color:var(--muted);line-height:1.4}.add-round-header button{width:40px;height:40px;flex:0 0 40px;border:1px solid var(--border);border-radius:50%;background:#fff;color:var(--green);font-size:24px}#addRoundSearch{width:100%;height:48px;flex:0 0 48px;padding:10px 13px;border:1px solid var(--border);border-radius:12px;background:#fff;color:var(--text);font-size:16px;margin-bottom:10px}.add-round-list{min-height:80px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:grid;align-content:start;gap:7px;padding:1px 2px 8px}.add-round-item{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:60px;padding:9px 11px;background:#fff;border:1px solid var(--border);border-radius:11px;overflow:visible;position:relative}.add-round-info{display:grid;gap:4px;min-width:0;flex:1;overflow:visible}.add-round-info strong{font-size:14px;line-height:1.35;color:var(--green);overflow-wrap:anywhere}.add-round-info span{font-size:13px;font-weight:700;color:#a34f37} .add-round-meat-label{display:grid;gap:4px;margin-top:7px;font-size:12px;font-weight:700;color:var(--green)}.add-round-meat-label select{display:block;width:100%;min-height:42px;position:relative;z-index:2;border:1px solid var(--border);border-radius:8px;background:#fff;color:var(--text);padding:7px 9px;font-size:16px;appearance:auto;-webkit-appearance:menulist;pointer-events:auto}.add-round-controls{display:flex;align-items:center;gap:8px;flex:0 0 auto}.add-round-controls button{width:38px;height:38px;border:0;border-radius:50%;background:var(--green);color:#fff;font-size:22px}.add-round-controls button:disabled{opacity:.35}.add-round-controls output{min-width:18px;text-align:center;font-weight:700;color:var(--green)}.add-round-empty{padding:20px;text-align:center;color:var(--muted)}.add-round-footer{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:11px;margin-top:5px;border-top:1px solid var(--border)}.add-round-footer strong{grid-column:1/-1;color:var(--green);font-size:16px}.add-round-footer button{min-height:44px;border:1px solid var(--border);border-radius:10px;background:#fff;color:var(--green);font-weight:700;padding:8px}.add-round-footer #addRoundConfirm{background:var(--green);border-color:var(--green);color:#fff}.add-round-footer #addRoundConfirm:disabled{opacity:.4}@media(max-width:420px){.add-round-dialog{padding:11px}.add-round-item{padding:8px;gap:6px}.add-round-info strong{font-size:13px}.add-round-controls{gap:5px}.add-round-controls button{width:36px;height:36px}}
 .order-round-history{margin-top:12px;border:1px solid var(--border);border-radius:10px;background:rgba(255,255,255,.55);padding:10px 12px}.order-round-history summary{cursor:pointer;font-weight:700;color:var(--green);padding:3px}.order-round-entry{margin-top:10px;padding-top:9px;border-top:1px dashed var(--border)}.order-round-entry ul{list-style:none;margin:6px 0 0;padding:0}.order-round-entry li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;font-size:13px}.order-round-history-note{margin-top:10px;padding:9px 11px;border-radius:8px;background:#fff7e8;color:#79551d;font-size:12px}
+
+/* =========================================
+   CATÁLOGO + CARRITO · REFINAMIENTO 2
+   Ajustes visuales exclusivamente CSS.
+========================================= */
+#menuGrid{
+  align-items:stretch;
+  gap:15px;
+}
+#menuGrid .product-card{
+  min-width:0;
+  height:100%;
+  border-radius:17px;
+  box-shadow:0 2px 0 rgba(125,105,70,.13),0 7px 18px rgba(38,48,34,.045);
+}
+#menuGrid .product-content{
+  min-width:0;
+  height:100%;
+  padding:15px 14px 14px;
+}
+#menuGrid .product-name{
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  overflow:hidden;
+  min-height:2.55em;
+  margin-bottom:5px;
+  font-size:16px;
+  line-height:1.28;
+}
+#menuGrid .product-description{
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  overflow:hidden;
+  min-height:2.85em;
+  margin-bottom:12px;
+  font-size:11.5px;
+  line-height:1.43;
+}
+#menuGrid .product-bottom{
+  margin-top:auto;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-direction:row;
+  gap:8px;
+}
+#menuGrid .product-price{
+  min-width:0;
+  font-size:16px;
+  letter-spacing:-.2px;
+}
+#menuGrid .add-btn{
+  width:auto;
+  min-width:92px;
+  min-height:39px;
+  padding:9px 12px;
+  border-radius:12px;
+  font-size:11.5px;
+}
+#menuGrid .sold-out-label{margin:0 0 9px}
+#cartSection{
+  scroll-margin-top:88px;
+  border-radius:19px;
+  padding:21px;
+}
+#cartSection .cart-title{
+  margin-bottom:12px;
+  font-size:25px;
+}
+#cartItems{display:grid;gap:0}
+#cartItems .cart-item{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+  padding:14px 0;
+  border-bottom:1px solid rgba(112,91,57,.18);
+}
+#cartItems .cart-item-info{min-width:0}
+#cartItems .cart-item-name{
+  color:#29291f;
+  font-size:15px;
+  line-height:1.35;
+  overflow-wrap:anywhere;
+}
+#cartItems .cart-item-price{
+  margin-top:5px;
+  color:#777266;
+  font-size:13px;
+  line-height:1.35;
+}
+#cartItems .quantity-control{
+  flex:0 0 auto;
+  gap:10px;
+}
+#cartItems .quantity-control button{
+  width:39px;
+  height:39px;
+  font-size:19px;
+  font-weight:700;
+  box-shadow:0 2px 0 #d4c7b1;
+}
+#cartItems .quantity-control span{
+  min-width:18px;
+  font-size:15px;
+}
+#cartSection .note-suggestions{margin-top:17px}
+#cartSection .note-suggestions-title{
+  margin-bottom:10px;
+  font-size:14px;
+}
+#cartSection .note-chips{gap:8px}
+#cartSection .note-chip{
+  min-height:39px;
+  padding:8px 13px;
+  font-size:12px;
+}
+#cartSection .cart-note{
+  min-height:82px;
+  margin-top:13px;
+  border-radius:13px;
+  padding:13px 14px;
+  font-size:14px;
+  line-height:1.5;
+}
+#cartSection .cart-total{
+  margin:16px 0;
+  padding-top:14px;
+  font-size:19px;
+}
+#cartSection #sendOrderBtn{
+  min-height:53px;
+  border-radius:13px;
+  font-size:15px;
+}
+#cartSection #backToMenuSearchBtn{
+  min-height:42px!important;
+  margin-top:13px!important;
+  padding:9px 17px!important;
+}
+@media(max-width:640px){
+  #menuGrid{gap:11px}
+  #menuGrid .product-card{border-radius:15px}
+  #menuGrid .product-content{padding:11px 10px 10px}
+  #menuGrid .product-name{
+    min-height:2.55em;
+    font-size:14px;
+    line-height:1.28;
+    margin-bottom:4px;
+  }
+  #menuGrid .product-description{
+    min-height:2.75em;
+    margin-bottom:9px;
+    font-size:10.5px;
+    line-height:1.38;
+  }
+  #menuGrid .product-bottom{gap:6px}
+  #menuGrid .product-price{font-size:14px}
+  #menuGrid .add-btn{
+    min-width:0;
+    min-height:36px;
+    padding:8px 10px;
+    border-radius:11px;
+    font-size:10.5px;
+  }
+  #cartSection{
+    margin-top:23px;
+    padding:17px 15px;
+    border-radius:17px;
+  }
+  #cartSection .cart-title{font-size:23px;margin-bottom:8px}
+  #cartItems .cart-item{gap:9px;padding:12px 0}
+  #cartItems .cart-item-name{font-size:14px}
+  #cartItems .cart-item-price{font-size:12px}
+  #cartItems .quantity-control{gap:7px}
+  #cartItems .quantity-control button{width:36px;height:36px}
+  #cartItems .quantity-control span{font-size:14px}
+  #cartSection .note-suggestions{margin-top:15px}
+  #cartSection .note-suggestions-title{font-size:13px;margin-bottom:9px}
+  #cartSection .note-chips{gap:7px}
+  #cartSection .note-chip{
+    min-height:36px;
+    padding:7px 11px;
+    font-size:11.5px;
+  }
+  #cartSection .cart-note{min-height:76px;margin-top:12px;font-size:13px}
+  #cartSection .cart-total{margin:14px 0;padding-top:13px;font-size:18px}
+  #cartSection #sendOrderBtn{min-height:50px;font-size:14px}
+}
+@media(max-width:380px){
+  #menuGrid{gap:9px}
+  #menuGrid .product-content{padding:9px}
+  #menuGrid .product-name{font-size:13px}
+  #menuGrid .product-price{font-size:13px}
+  #menuGrid .add-btn{padding-inline:8px;font-size:10px}
+  #cartSection{padding:15px 12px}
+  #cartItems .quantity-control{gap:5px}
+  #cartItems .quantity-control button{width:33px;height:33px}
+}
+
 </style>
 <script id="add-round-modal-events">
 document.getElementById("addRoundSearch").addEventListener("input", renderAddRoundProducts);
